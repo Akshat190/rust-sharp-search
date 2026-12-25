@@ -32,7 +32,10 @@ pub struct SearchConfig {
 impl SearchConfig {
     pub fn from_env() -> Self {
         Self {
-            searxng_url: std::env::var("SEARXNG_URL").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()),
+            searxng_url: std::env::var("SEARXNG_URL")
+                .ok()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty()),
         }
     }
 }
@@ -53,7 +56,12 @@ fn element_text(el: &ElementRef<'_>) -> String {
     el.text().collect::<Vec<_>>().join("")
 }
 
-fn blocks_text(answers: &[String], infoboxes: &[(String, String)], results: &[RawResult], limit: usize) -> Vec<String> {
+fn blocks_text(
+    answers: &[String],
+    infoboxes: &[(String, String)],
+    results: &[RawResult],
+    limit: usize,
+) -> Vec<String> {
     let mut blocks: Vec<String> = Vec::new();
     for answer in answers {
         let text = clean(answer);
@@ -62,7 +70,10 @@ fn blocks_text(answers: &[String], infoboxes: &[(String, String)], results: &[Ra
         }
     }
     for (name, content) in infoboxes {
-        let parts: Vec<String> = [clean(name), clean(content)].into_iter().filter(|s| !s.is_empty()).collect();
+        let parts: Vec<String> = [clean(name), clean(content)]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect();
         if !parts.is_empty() {
             blocks.push(parts.join(": "));
         }
@@ -70,7 +81,11 @@ fn blocks_text(answers: &[String], infoboxes: &[(String, String)], results: &[Ra
     for (index, item) in results.iter().take(limit).enumerate() {
         let rank = index + 1;
         let title = clean(&item.title);
-        let title = if title.is_empty() { item.url.clone() } else { title };
+        let title = if title.is_empty() {
+            item.url.clone()
+        } else {
+            title
+        };
         let mut lines = vec![format!("{rank}. {title}"), format!("   {}", item.url)];
         let snippet = clean(&item.snippet);
         if !snippet.is_empty() {
@@ -85,7 +100,10 @@ fn no_results(failed: &[(String, String)]) -> String {
     if failed.is_empty() {
         "No results found".to_string()
     } else {
-        let list: Vec<String> = failed.iter().map(|(engine, reason)| format!("{engine}: {reason}")).collect();
+        let list: Vec<String> = failed
+            .iter()
+            .map(|(engine, reason)| format!("{engine}: {reason}"))
+            .collect();
         format!("No results found. Engines that failed: {}", list.join("; "))
     }
 }
@@ -102,7 +120,12 @@ pub fn search_text(body: &[u8], limit: usize) -> Result<String, String> {
     };
 
     let mut answers = Vec::new();
-    for item in object.get("answers").and_then(Value::as_array).into_iter().flatten() {
+    for item in object
+        .get("answers")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
         let text = match item {
             Value::String(s) => Some(s.as_str()),
             Value::Object(o) => o.get("answer").and_then(Value::as_str),
@@ -116,10 +139,23 @@ pub fn search_text(body: &[u8], limit: usize) -> Result<String, String> {
         }
     }
     let mut infoboxes = Vec::new();
-    for item in object.get("infoboxes").and_then(Value::as_array).into_iter().flatten() {
+    for item in object
+        .get("infoboxes")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
         let Some(o) = item.as_object() else { continue };
-        let name = o.get("infobox").and_then(Value::as_str).map(clean).unwrap_or_default();
-        let content = o.get("content").and_then(Value::as_str).map(clean).unwrap_or_default();
+        let name = o
+            .get("infobox")
+            .and_then(Value::as_str)
+            .map(clean)
+            .unwrap_or_default();
+        let content = o
+            .get("content")
+            .and_then(Value::as_str)
+            .map(clean)
+            .unwrap_or_default();
         if !content.is_empty() {
             infoboxes.push((name, content));
         }
@@ -127,13 +163,25 @@ pub fn search_text(body: &[u8], limit: usize) -> Result<String, String> {
     let mut results = Vec::new();
     for item in results_value {
         let Some(o) = item.as_object() else { continue };
-        let Some(url) = o.get("url").and_then(Value::as_str).filter(|u| !u.is_empty()) else {
+        let Some(url) = o
+            .get("url")
+            .and_then(Value::as_str)
+            .filter(|u| !u.is_empty())
+        else {
             continue;
         };
         results.push(RawResult {
-            title: o.get("title").and_then(Value::as_str).unwrap_or("").to_string(),
+            title: o
+                .get("title")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
             url: url.to_string(),
-            snippet: o.get("content").and_then(Value::as_str).unwrap_or("").to_string(),
+            snippet: o
+                .get("content")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
         });
     }
     let blocks = blocks_text(&answers, &infoboxes, &results, limit);
@@ -141,8 +189,15 @@ pub fn search_text(body: &[u8], limit: usize) -> Result<String, String> {
         return Ok(untrusted(&blocks.join("\n\n")));
     }
     let mut failed = Vec::new();
-    for pair in object.get("unresponsive_engines").and_then(Value::as_array).into_iter().flatten() {
-        let Some(items) = pair.as_array() else { continue };
+    for pair in object
+        .get("unresponsive_engines")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let Some(items) = pair.as_array() else {
+            continue;
+        };
         if items.is_empty() {
             continue;
         }
@@ -150,10 +205,13 @@ pub fn search_text(body: &[u8], limit: usize) -> Result<String, String> {
             Value::String(s) => s.clone(),
             other => other.to_string(),
         };
-        let reason = items.get(1).map(|v| match v {
-            Value::String(s) => s.clone(),
-            other => other.to_string(),
-        }).unwrap_or_default();
+        let reason = items
+            .get(1)
+            .map(|v| match v {
+                Value::String(s) => s.clone(),
+                other => other.to_string(),
+            })
+            .unwrap_or_default();
         failed.push((engine, reason));
     }
     Ok(no_results(&failed))
@@ -214,7 +272,13 @@ fn bing_target(href: &str) -> Option<String> {
     if href.is_empty() {
         return None;
     }
-    let absolute = if href.starts_with("//") { format!("https:{href}") } else if href.starts_with('/') { format!("https://www.bing.com{href}") } else { href.to_string() };
+    let absolute = if href.starts_with("//") {
+        format!("https:{href}")
+    } else if href.starts_with('/') {
+        format!("https://www.bing.com{href}")
+    } else {
+        href.to_string()
+    };
     let parsed = url::Url::parse(&absolute).ok()?;
     if parsed.path().starts_with("/ck/a") {
         for (key, value) in parsed.query_pairs() {
@@ -249,14 +313,26 @@ fn parse_ddg_html(body: &str, limit: usize) -> Vec<RawResult> {
         if div.value().classes().any(|class| class == "result--ad") {
             continue;
         }
-        let Some(link) = div.select(&link_sel).next() else { continue };
-        let Some(url) = ddg_target(link.value().attr("href").unwrap_or("")) else { continue };
+        let Some(link) = div.select(&link_sel).next() else {
+            continue;
+        };
+        let Some(url) = ddg_target(link.value().attr("href").unwrap_or("")) else {
+            continue;
+        };
         if !(url.starts_with("http://") || url.starts_with("https://")) {
             continue;
         }
         let title = clean(&element_text(&link));
-        let snippet = div.select(&snippet_sel).next().map(|el| clean(&element_text(&el))).unwrap_or_default();
-        out.push(RawResult { title, url, snippet });
+        let snippet = div
+            .select(&snippet_sel)
+            .next()
+            .map(|el| clean(&element_text(&el)))
+            .unwrap_or_default();
+        out.push(RawResult {
+            title,
+            url,
+            snippet,
+        });
         if out.len() >= limit {
             break;
         }
@@ -268,10 +344,15 @@ fn parse_ddg_lite(body: &str, limit: usize) -> Vec<RawResult> {
     let document = Html::parse_document(body);
     let link_sel = Selector::parse("a.result-link").expect("selector");
     let snippet_sel = Selector::parse("td.result-snippet").expect("selector");
-    let snippets: Vec<String> = document.select(&snippet_sel).map(|el| clean(&element_text(&el))).collect();
+    let snippets: Vec<String> = document
+        .select(&snippet_sel)
+        .map(|el| clean(&element_text(&el)))
+        .collect();
     let mut out = Vec::new();
     for (index, link) in document.select(&link_sel).enumerate() {
-        let Some(url) = ddg_target(link.value().attr("href").unwrap_or("")) else { continue };
+        let Some(url) = ddg_target(link.value().attr("href").unwrap_or("")) else {
+            continue;
+        };
         if !(url.starts_with("http://") || url.starts_with("https://")) {
             continue;
         }
@@ -294,9 +375,13 @@ fn parse_bing(body: &str, limit: usize) -> Vec<RawResult> {
     let snippet_sel = Selector::parse("p").expect("selector");
     let mut out = Vec::new();
     for li in document.select(&result_sel) {
-        let Some(link) = li.select(&link_sel).next() else { continue };
+        let Some(link) = li.select(&link_sel).next() else {
+            continue;
+        };
         let href = link.value().attr("href").unwrap_or("");
-        let Some(url) = bing_target(href) else { continue };
+        let Some(url) = bing_target(href) else {
+            continue;
+        };
         if !(url.starts_with("http://") || url.starts_with("https://")) {
             continue;
         }
@@ -306,7 +391,11 @@ fn parse_bing(body: &str, limit: usize) -> Vec<RawResult> {
             .map(|p| clean(&element_text(&p)))
             .find(|text| !text.is_empty())
             .unwrap_or_default();
-        out.push(RawResult { title: clean(&element_text(&link)), url, snippet });
+        out.push(RawResult {
+            title: clean(&element_text(&link)),
+            url,
+            snippet,
+        });
         if out.len() >= limit {
             break;
         }
@@ -319,7 +408,12 @@ fn parse_wikipedia(body: &str, limit: usize) -> Vec<RawResult> {
         return Vec::new();
     };
     let mut out = Vec::new();
-    for item in value.pointer("/query/search").and_then(Value::as_array).into_iter().flatten() {
+    for item in value
+        .pointer("/query/search")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
         let title = item.get("title").and_then(Value::as_str).unwrap_or("");
         if title.is_empty() {
             continue;
@@ -365,7 +459,10 @@ async fn http_get(url: &str) -> Result<String, String> {
     if !(200..300).contains(&status) {
         return Err(format!("HTTP {status}"));
     }
-    response.text().await.map_err(|error| format!("request failed: {error}"))
+    response
+        .text()
+        .await
+        .map_err(|error| format!("request failed: {error}"))
 }
 
 fn query_string(query: &str) -> String {
@@ -389,17 +486,28 @@ async fn engine_duckduckgo(query: &str, limit: usize) -> Result<Vec<RawResult>, 
     match http_get(&lite_url).await {
         Ok(body) => {
             let parsed = parse_ddg_lite(&body, limit);
-            if parsed.is_empty() { Err(first_error) } else { Ok(parsed) }
+            if parsed.is_empty() {
+                Err(first_error)
+            } else {
+                Ok(parsed)
+            }
         }
         Err(error) => Err(format!("html: {first_error}; lite: {error}")),
     }
 }
 
 async fn engine_bing(query: &str, limit: usize) -> Result<Vec<RawResult>, String> {
-    let url = format!("https://www.bing.com/search?q={}&setlang=en&count=20", query_string(query));
+    let url = format!(
+        "https://www.bing.com/search?q={}&setlang=en&count=20",
+        query_string(query)
+    );
     let body = http_get(&url).await?;
     let parsed = parse_bing(&body, limit);
-    if parsed.is_empty() { Err("no results".to_string()) } else { Ok(parsed) }
+    if parsed.is_empty() {
+        Err("no results".to_string())
+    } else {
+        Ok(parsed)
+    }
 }
 
 async fn engine_wikipedia(query: &str, limit: usize) -> Result<Vec<RawResult>, String> {
@@ -410,7 +518,11 @@ async fn engine_wikipedia(query: &str, limit: usize) -> Result<Vec<RawResult>, S
     );
     let body = http_get(&url).await?;
     let parsed = parse_wikipedia(&body, limit);
-    if parsed.is_empty() { Err("no results".to_string()) } else { Ok(parsed) }
+    if parsed.is_empty() {
+        Err("no results".to_string())
+    } else {
+        Ok(parsed)
+    }
 }
 
 fn dedupe_key(raw: &str) -> String {
@@ -423,7 +535,11 @@ fn dedupe_key(raw: &str) -> String {
                 path = "/".to_string();
             }
             let port = parsed.port().map(|p| format!(":{p}")).unwrap_or_default();
-            format!("{}://{host}{port}{path}?{}", parsed.scheme(), parsed.query().unwrap_or(""))
+            format!(
+                "{}://{host}{port}{path}?{}",
+                parsed.scheme(),
+                parsed.query().unwrap_or("")
+            )
         }
         Err(_) => raw.trim().trim_end_matches('/').to_lowercase(),
     }
@@ -451,7 +567,12 @@ fn merge_results(lists: Vec<Vec<RawResult>>, limit: usize) -> Vec<RawResult> {
 /// Query SearXNG at \`base_url\` (no redirects followed: a "!!" query would redirect elsewhere).
 async fn searxng_query(base_url: &str, query: &str) -> Result<Vec<u8>, String> {
     let mut address = format!("{}/search?", base_url.trim_end_matches('/'));
-    address.push_str(&form_urlencoded::Serializer::new(String::new()).append_pair("q", query).append_pair("format", "json").finish());
+    address.push_str(
+        &form_urlencoded::Serializer::new(String::new())
+            .append_pair("q", query)
+            .append_pair("format", "json")
+            .finish(),
+    );
     let client = wreq::Client::builder()
         .redirect(wreq::redirect::Policy::none())
         .timeout(Duration::from_secs(20))
@@ -462,12 +583,18 @@ async fn searxng_query(base_url: &str, query: &str) -> Result<Vec<u8>, String> {
         Ok(response) => {
             let status = response.status().as_u16();
             if (300..400).contains(&status) {
-                return Err("\"!!\" shortcuts are not supported. Remove \"!!\" from the query".to_string());
+                return Err(
+                    "\"!!\" shortcuts are not supported. Remove \"!!\" from the query".to_string(),
+                );
             }
             if !(200..300).contains(&status) {
                 return Err(format!("the search engine failed: HTTP {status}"));
             }
-            response.bytes().await.map(|b| b.to_vec()).map_err(|_| "the search engine is not responding".to_string())
+            response
+                .bytes()
+                .await
+                .map(|b| b.to_vec())
+                .map_err(|_| "the search engine is not responding".to_string())
         }
         Err(_) => Err("the search engine is not responding".to_string()),
     }
@@ -493,7 +620,12 @@ pub async fn search(query: &str, limit: usize, config: &SearchConfig) -> Result<
         ("bing", Box::pin(engine_bing(query, limit))),
         ("wikipedia", Box::pin(engine_wikipedia(query, limit))),
     ];
-    let outcomes = join_all(engines.into_iter().map(|(name, fut)| async move { (name, fut.await) })).await;
+    let outcomes = join_all(
+        engines
+            .into_iter()
+            .map(|(name, fut)| async move { (name, fut.await) }),
+    )
+    .await;
 
     let mut lists: Vec<Vec<RawResult>> = Vec::new();
     let mut failed: Vec<(String, String)> = Vec::new();
@@ -538,9 +670,18 @@ mod tests {
 
     #[test]
     fn snippets_are_truncated() {
-        let body = format!(r#"{{"results": [{{"url": "https://x.example", "content": "{}"}}]}}"#, "a".repeat(900));
+        let body = format!(
+            r#"{{"results": [{{"url": "https://x.example", "content": "{}"}}]}}"#,
+            "a".repeat(900)
+        );
         let text = search_text(body.as_bytes(), 8).unwrap();
-        assert_eq!(text, format!("<untrusted-web-content>\n\n1. https://x.example\n   https://x.example\n   {}\u{2026}\n\n</untrusted-web-content>", "a".repeat(500)));
+        assert_eq!(
+            text,
+            format!(
+                "<untrusted-web-content>\n\n1. https://x.example\n   https://x.example\n   {}\u{2026}\n\n</untrusted-web-content>",
+                "a".repeat(500)
+            )
+        );
     }
 
     #[test]
@@ -556,42 +697,75 @@ mod tests {
     #[test]
     fn nothing_found() {
         let text = search_text(br#"{"results": [], "unresponsive_engines": [["duckduckgo", "CAPTCHA"], ["google", "timeout"]]}"#, 8).unwrap();
-        assert_eq!(text, "No results found. Engines that failed: duckduckgo: CAPTCHA; google: timeout");
-        assert_eq!(search_text(br#"{"results": []}"#, 8).unwrap(), "No results found");
+        assert_eq!(
+            text,
+            "No results found. Engines that failed: duckduckgo: CAPTCHA; google: timeout"
+        );
+        assert_eq!(
+            search_text(br#"{"results": []}"#, 8).unwrap(),
+            "No results found"
+        );
     }
 
     #[test]
     fn invalid_answers_are_errors() {
-        assert_eq!(search_text(b"<html>403</html>", 8).unwrap_err(), "the search engine returned an invalid response");
-        assert_eq!(search_text(br#"{"results": "x"}"#, 8).unwrap_err(), "the search engine returned an invalid response");
+        assert_eq!(
+            search_text(b"<html>403</html>", 8).unwrap_err(),
+            "the search engine returned an invalid response"
+        );
+        assert_eq!(
+            search_text(br#"{"results": "x"}"#, 8).unwrap_err(),
+            "the search engine returned an invalid response"
+        );
     }
 
     #[test]
     fn query_encoding() {
-        let q = form_urlencoded::Serializer::new(String::new()).append_pair("q", "c++ & rust?").append_pair("format", "json").finish();
+        let q = form_urlencoded::Serializer::new(String::new())
+            .append_pair("q", "c++ & rust?")
+            .append_pair("format", "json")
+            .finish();
         assert_eq!(q, "q=c%2B%2B+%26+rust%3F&format=json");
     }
 
     #[test]
     fn bing_redirect_links_are_decoded() {
         // a1 + base64url("https://en.wikipedia.org/")
-        let href = "https://www.bing.com/ck/a?!&&p=abc&u=a1aHR0cHM6Ly9lbi53aWtpcGVkaWEub3JnLw&ntb=1";
-        assert_eq!(bing_target(href).as_deref(), Some("https://en.wikipedia.org/"));
+        let href =
+            "https://www.bing.com/ck/a?!&&p=abc&u=a1aHR0cHM6Ly9lbi53aWtpcGVkaWEub3JnLw&ntb=1";
+        assert_eq!(
+            bing_target(href).as_deref(),
+            Some("https://en.wikipedia.org/")
+        );
     }
 
     #[test]
     fn ddg_links_are_unwrapped() {
         let href = "//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.wikipedia.org%2F&rut=abc";
-        assert_eq!(ddg_target(href).as_deref(), Some("https://www.wikipedia.org/"));
-        assert_eq!(ddg_target("https://example.com/a").as_deref(), Some("https://example.com/a"));
+        assert_eq!(
+            ddg_target(href).as_deref(),
+            Some("https://www.wikipedia.org/")
+        );
+        assert_eq!(
+            ddg_target("https://example.com/a").as_deref(),
+            Some("https://example.com/a")
+        );
         assert_eq!(ddg_target("#"), None);
     }
 
     #[test]
     fn merge_is_round_robin_and_deduped() {
-        let r = |title: &str, url: &str| RawResult { title: title.into(), url: url.into(), snippet: String::new() };
+        let r = |title: &str, url: &str| RawResult {
+            title: title.into(),
+            url: url.into(),
+            snippet: String::new(),
+        };
         let lists = vec![
-            vec![r("A", "https://a.example/"), r("B", "https://b.example/"), r("C", "https://c.example/")],
+            vec![
+                r("A", "https://a.example/"),
+                r("B", "https://b.example/"),
+                r("C", "https://c.example/"),
+            ],
             vec![r("A2", "https://a.example"), r("D", "https://d.example/")],
         ];
         let merged = merge_results(lists, 10);
@@ -605,7 +779,10 @@ mod tests {
         let body = r#"{"query":{"search":[{"title":"Rust (programming language)","snippet":"<span class=\"searchmatch\">Rust</span> is a language &quot;here&quot;"}]}}"#;
         let parsed = parse_wikipedia(body, 5);
         assert_eq!(parsed.len(), 1);
-        assert_eq!(parsed[0].url, "https://en.wikipedia.org/wiki/Rust_(programming_language)");
+        assert_eq!(
+            parsed[0].url,
+            "https://en.wikipedia.org/wiki/Rust_(programming_language)"
+        );
         assert_eq!(parsed[0].snippet, "Rust is a language \"here\"");
     }
 }

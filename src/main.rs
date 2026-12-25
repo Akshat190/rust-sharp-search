@@ -16,7 +16,8 @@ use sharp_search::fetch::FetchConfig;
 use sharp_search::mcp::{App, HTTP_PORT, VERSION, serve_http, serve_stdio};
 use sharp_search::search::SearchConfig;
 
-const USAGE: &str = "sharp-search — web search and page fetching MCP server. One binary, no browser, no Docker.
+const USAGE: &str =
+    "sharp-search — web search and page fetching MCP server. One binary, no browser, no Docker.
 
 Usage: sharp-search [--http] [--no-fallbacks]
 
@@ -31,7 +32,10 @@ Environment:
   RUST_LOG         Log level for diagnostics on stderr";
 
 fn main() -> ExitCode {
-    let runtime = match tokio::runtime::Builder::new_multi_thread().enable_all().build() {
+    let runtime = match tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+    {
         Ok(runtime) => runtime,
         Err(error) => {
             eprintln!("sharp-search: could not start the runtime: {error}");

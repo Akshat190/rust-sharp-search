@@ -81,7 +81,11 @@ fn number(value: Option<&Value>, default: i64) -> i64 {
             if let Some(i) = n.as_i64() {
                 i
             } else if let Some(f) = n.as_f64() {
-                if f.is_finite() { f.trunc() as i64 } else { default }
+                if f.is_finite() {
+                    f.trunc() as i64
+                } else {
+                    default
+                }
             } else {
                 default
             }
@@ -91,10 +95,19 @@ fn number(value: Option<&Value>, default: i64) -> i64 {
 }
 
 async fn page_part_for(app: &App, address: &str, offset: i64) -> Result<String, String> {
-    let mut page = if offset > 0 { app.cache.lock().await.get(address) } else { None };
+    let mut page = if offset > 0 {
+        app.cache.lock().await.get(address)
+    } else {
+        None
+    };
     if page.is_none() {
-        let fetched = fetch::fetch(address, &app.fetch_config).await.map_err(|e| e.to_string())?;
-        app.cache.lock().await.insert(address.to_string(), fetched.clone());
+        let fetched = fetch::fetch(address, &app.fetch_config)
+            .await
+            .map_err(|e| e.to_string())?;
+        app.cache
+            .lock()
+            .await
+            .insert(address.to_string(), fetched.clone());
         page = Some(fetched);
     }
     let page = page.expect("page was just fetched");
@@ -102,18 +115,31 @@ async fn page_part_for(app: &App, address: &str, offset: i64) -> Result<String, 
 }
 
 /// Run one tool. Returns the text content, or an error message for the agent.
-pub async fn call_tool(app: &App, name: &str, arguments: &Map<String, Value>) -> Result<String, String> {
+pub async fn call_tool(
+    app: &App,
+    name: &str,
+    arguments: &Map<String, Value>,
+) -> Result<String, String> {
     match name {
         "search" => {
-            let query = arguments.get("query").and_then(Value::as_str).map(str::trim).unwrap_or("");
+            let query = arguments
+                .get("query")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("");
             if query.is_empty() {
                 return Err("The query is empty".to_string());
             }
-            let limit = number(arguments.get("limit"), DEFAULT_LIMIT as i64).clamp(1, MAX_LIMIT as i64) as usize;
+            let limit = number(arguments.get("limit"), DEFAULT_LIMIT as i64)
+                .clamp(1, MAX_LIMIT as i64) as usize;
             search::search(query, limit, &app.search_config).await
         }
         "fetch" => {
-            let address = arguments.get("url").and_then(Value::as_str).map(str::trim).unwrap_or("");
+            let address = arguments
+                .get("url")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .unwrap_or("");
             let offset = number(arguments.get("offset"), 0);
             page_part_for(app, address, offset).await
         }
@@ -163,7 +189,10 @@ pub async fn handle_message(app: &App, text: &str) -> Option<Value> {
         Some("ping") => ok_response(id, json!({})),
         Some("tools/list") => ok_response(id, json!({"tools": tools()})),
         Some("tools/call") => {
-            let name = params.and_then(|p| p.get("name")).and_then(Value::as_str).unwrap_or("");
+            let name = params
+                .and_then(|p| p.get("name"))
+                .and_then(Value::as_str)
+                .unwrap_or("");
             let arguments = params
                 .and_then(|p| p.get("arguments"))
                 .and_then(Value::as_object)
@@ -172,7 +201,9 @@ pub async fn handle_message(app: &App, text: &str) -> Option<Value> {
             let _permit = app.work.acquire().await;
             let result = match call_tool(app, name, &arguments).await {
                 Ok(text) => json!({"content": [{"type": "text", "text": text}]}),
-                Err(message) => json!({"content": [{"type": "text", "text": message}], "isError": true}),
+                Err(message) => {
+                    json!({"content": [{"type": "text", "text": message}], "isError": true})
+                }
             };
             ok_response(id, result)
         }
@@ -241,10 +272,20 @@ fn origin_host(origin: &str) -> Option<String> {
 }
 
 fn origin_allowed(origin: &str) -> bool {
-    matches!(origin_host(origin).as_deref(), Some("localhost" | "127.0.0.1" | "::1"))
+    matches!(
+        origin_host(origin).as_deref(),
+        Some("localhost" | "127.0.0.1" | "::1")
+    )
 }
 
-async fn send_http(stream: &mut TcpStream, status: u16, reason: &str, content_type: Option<&str>, allow: Option<&str>, body: Option<&str>) -> std::io::Result<()> {
+async fn send_http(
+    stream: &mut TcpStream,
+    status: u16,
+    reason: &str,
+    content_type: Option<&str>,
+    allow: Option<&str>,
+    body: Option<&str>,
+) -> std::io::Result<()> {
     let body = body.unwrap_or("");
     let mut head = format!("HTTP/1.1 {status} {reason}\r\n");
     if let Some(content_type) = content_type {
@@ -290,7 +331,12 @@ async fn handle_http(mut stream: TcpStream, app: Arc<App>) -> std::io::Result<()
             headers.push((name.trim().to_ascii_lowercase(), value.trim().to_string()));
         }
     }
-    let header = |name: &str| headers.iter().find(|(key, _)| key == name).map(|(_, value)| value.as_str());
+    let header = |name: &str| {
+        headers
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.as_str())
+    };
 
     // Origin and path checks come first, like the original Handler.allowed().
     if target.split('?').next().unwrap_or("") != "/mcp" {
@@ -301,9 +347,19 @@ async fn handle_http(mut stream: TcpStream, app: Arc<App>) -> std::io::Result<()
         return send_http(&mut stream, 403, "Forbidden", None, None, None).await;
     }
     if method != "POST" {
-        return send_http(&mut stream, 405, "Method Not Allowed", None, Some("POST"), None).await;
+        return send_http(
+            &mut stream,
+            405,
+            "Method Not Allowed",
+            None,
+            Some("POST"),
+            None,
+        )
+        .await;
     }
-    let length: usize = header("content-length").and_then(|value| value.trim().parse().ok()).unwrap_or(0);
+    let length: usize = header("content-length")
+        .and_then(|value| value.trim().parse().ok())
+        .unwrap_or(0);
     if length == 0 || length > MAX_BODY {
         return send_http(&mut stream, 400, "Bad Request", None, None, None).await;
     }
@@ -323,8 +379,20 @@ async fn handle_http(mut stream: TcpStream, app: Arc<App>) -> std::io::Result<()
         Some(response) => {
             let serialized = response.to_string();
             let id_is_null = response.get("id").map(Value::is_null).unwrap_or(true);
-            let status = if id_is_null { (400, "Bad Request") } else { (200, "OK") };
-            send_http(&mut stream, status.0, status.1, Some("application/json"), None, Some(&serialized)).await
+            let status = if id_is_null {
+                (400, "Bad Request")
+            } else {
+                (200, "OK")
+            };
+            send_http(
+                &mut stream,
+                status.0,
+                status.1,
+                Some("application/json"),
+                None,
+                Some(&serialized),
+            )
+            .await
         }
     }
 }
@@ -342,7 +410,10 @@ mod tests {
     }
 
     fn text(result: &Value) -> String {
-        result["result"]["content"][0]["text"].as_str().unwrap_or("").to_string()
+        result["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap_or("")
+            .to_string()
     }
 
     async fn call(app: &App, name: &str, arguments: Value) -> Value {
@@ -357,21 +428,62 @@ mod tests {
         assert_eq!(initialized["result"]["protocolVersion"], "2025-11-25");
         assert_eq!(initialized["result"]["serverInfo"]["name"], "sharp-search");
         assert_eq!(initialized["result"]["capabilities"], json!({"tools": {}}));
-        assert_eq!(request(&app, json!({"jsonrpc": "2.0", "method": "notifications/initialized"})).await, None, "notifications get no response");
-        assert_eq!(request(&app, json!({"jsonrpc": "2.0", "id": "a", "method": "server/discover"})).await.unwrap()["error"]["code"], -32601);
-        assert_eq!(request(&app, json!({"jsonrpc": "2.0", "id": 0, "method": "ping"})).await.unwrap(), json!({"jsonrpc": "2.0", "id": 0, "result": {}}));
-        assert_eq!(handle_message(&app, "{").await.unwrap()["error"]["code"], -32700);
-        assert_eq!(handle_message(&app, "[]").await.unwrap()["error"]["code"], -32600);
+        assert_eq!(
+            request(
+                &app,
+                json!({"jsonrpc": "2.0", "method": "notifications/initialized"})
+            )
+            .await,
+            None,
+            "notifications get no response"
+        );
+        assert_eq!(
+            request(
+                &app,
+                json!({"jsonrpc": "2.0", "id": "a", "method": "server/discover"})
+            )
+            .await
+            .unwrap()["error"]["code"],
+            -32601
+        );
+        assert_eq!(
+            request(&app, json!({"jsonrpc": "2.0", "id": 0, "method": "ping"}))
+                .await
+                .unwrap(),
+            json!({"jsonrpc": "2.0", "id": 0, "result": {}})
+        );
+        assert_eq!(
+            handle_message(&app, "{").await.unwrap()["error"]["code"],
+            -32700
+        );
+        assert_eq!(
+            handle_message(&app, "[]").await.unwrap()["error"]["code"],
+            -32600
+        );
     }
 
     #[tokio::test]
     async fn tool_definitions() {
         let app = app();
-        let tools = request(&app, json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})).await.unwrap()["result"]["tools"].clone();
-        let names: Vec<&str> = tools.as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
+        let tools = request(
+            &app,
+            json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+        )
+        .await
+        .unwrap()["result"]["tools"]
+            .clone();
+        let names: Vec<&str> = tools
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["name"].as_str().unwrap())
+            .collect();
         assert_eq!(names, vec!["search", "fetch"]);
         assert_eq!(tools[0]["inputSchema"]["required"], json!(["query"]));
-        assert_eq!(tools[1]["inputSchema"]["properties"]["offset"]["type"], "number");
+        assert_eq!(
+            tools[1]["inputSchema"]["properties"]["offset"]["type"],
+            "number"
+        );
         let result = call(&app, "delete", json!({})).await;
         assert_eq!(text(&json!({"result": result})), "Unknown tool: delete");
         assert_eq!(result["isError"], true);
@@ -380,24 +492,36 @@ mod tests {
     #[tokio::test]
     async fn empty_query_is_a_tool_error_without_network() {
         let result = call(&app(), "search", json!({"query": "  "})).await;
-        assert_eq!(text(&json!({"result": result.clone()})), "The query is empty");
+        assert_eq!(
+            text(&json!({"result": result.clone()})),
+            "The query is empty"
+        );
         assert_eq!(result["isError"], true);
     }
 
     #[tokio::test]
     async fn bang_shortcut_is_rejected() {
         let result = call(&app(), "search", json!({"query": "!! rust"})).await;
-        assert_eq!(text(&json!({"result": result.clone()})), "\"!!\" shortcuts are not supported. Remove \"!!\" from the query");
+        assert_eq!(
+            text(&json!({"result": result.clone()})),
+            "\"!!\" shortcuts are not supported. Remove \"!!\" from the query"
+        );
         assert_eq!(result["isError"], true);
     }
 
     #[tokio::test]
     async fn fetch_rejects_non_http_urls() {
         let result = call(&app(), "fetch", json!({"url": "file:///etc/passwd"})).await;
-        assert_eq!(text(&json!({"result": result.clone()})), "not an http(s) URL: file:///etc/passwd");
+        assert_eq!(
+            text(&json!({"result": result.clone()})),
+            "not an http(s) URL: file:///etc/passwd"
+        );
         assert_eq!(result["isError"], true);
         let result = call(&app(), "fetch", json!({"url": "http://192.168.1.1/"})).await;
-        assert_eq!(text(&json!({"result": result.clone()})), "192.168.1.1 is not a public address");
+        assert_eq!(
+            text(&json!({"result": result.clone()})),
+            "192.168.1.1 is not a public address"
+        );
         assert_eq!(result["isError"], true);
     }
 

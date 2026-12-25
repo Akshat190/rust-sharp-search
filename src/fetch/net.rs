@@ -8,7 +8,7 @@ use futures_util::StreamExt;
 use url::Url;
 use wreq_util::Emulation;
 
-use crate::fetch::{FetchConfig, FetchError, BOT_CHECKS, REFUSALS};
+use crate::fetch::{BOT_CHECKS, FetchConfig, FetchError, REFUSALS};
 
 pub(crate) struct Loaded {
     pub url: String,
@@ -49,7 +49,13 @@ impl Jar {
         if self.cookies.is_empty() {
             None
         } else {
-            Some(self.cookies.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; "))
+            Some(
+                self.cookies
+                    .iter()
+                    .map(|(k, v)| format!("{k}={v}"))
+                    .collect::<Vec<_>>()
+                    .join("; "),
+            )
         }
     }
 
@@ -114,7 +120,12 @@ fn public_v6(ip: Ipv6Addr) -> bool {
     let seg = ip.segments();
     // 64:ff9b::/96 well-known NAT64 prefix embeds an IPv4 address.
     if seg[0] == 0x0064 && seg[1] == 0xff9b && seg[2..6] == [0, 0, 0, 0] {
-        let embedded = Ipv4Addr::new((seg[6] >> 8) as u8, seg[6] as u8, (seg[7] >> 8) as u8, seg[7] as u8);
+        let embedded = Ipv4Addr::new(
+            (seg[6] >> 8) as u8,
+            seg[6] as u8,
+            (seg[7] >> 8) as u8,
+            seg[7] as u8,
+        );
         return public_v4(embedded);
     }
     if ip.is_unspecified() || ip.is_loopback() || ip.is_multicast() {
@@ -133,7 +144,12 @@ fn public_v6(ip: Ipv6Addr) -> bool {
     }
     // 6to4 embeds IPv4 in 2002::/16.
     if seg[0] == 0x2002 {
-        let embedded = Ipv4Addr::new((seg[1] >> 8) as u8, seg[1] as u8, (seg[2] >> 8) as u8, seg[2] as u8);
+        let embedded = Ipv4Addr::new(
+            (seg[1] >> 8) as u8,
+            seg[1] as u8,
+            (seg[2] >> 8) as u8,
+            seg[2] as u8,
+        );
         return public_v4(embedded);
     }
     // 2001::/23 IETF protocol assignments (Teredo, benchmarking, ORCHID, ...).
@@ -174,18 +190,30 @@ async fn resolve_doh(host: &str, port: u16) -> Option<Vec<SocketAddr>> {
         else {
             continue;
         };
-        let Ok(response) = client.get(&url).header("accept", "application/dns-json").send().await else {
+        let Ok(response) = client
+            .get(&url)
+            .header("accept", "application/dns-json")
+            .send()
+            .await
+        else {
             continue;
         };
         if !response.status().is_success() {
             continue;
         }
-        let Ok(text) = response.text().await else { continue };
+        let Ok(text) = response.text().await else {
+            continue;
+        };
         let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
             continue;
         };
         let mut addrs: Vec<SocketAddr> = Vec::new();
-        for answer in value.get("Answer").and_then(|a| a.as_array()).into_iter().flatten() {
+        for answer in value
+            .get("Answer")
+            .and_then(|a| a.as_array())
+            .into_iter()
+            .flatten()
+        {
             let kind = answer.get("type").and_then(|t| t.as_u64()).unwrap_or(0);
             let data = answer.get("data").and_then(|d| d.as_str()).unwrap_or("");
             if kind == 1 || kind == 28 {
@@ -228,7 +256,10 @@ async fn resolve_pinned(address: &str, cfg: &FetchConfig) -> Result<Pinned, Fetc
     let Some(port) = url.port_or_known_default() else {
         return Err(invalid());
     };
-    let bare_host = host.trim_start_matches('[').trim_end_matches(']').to_string();
+    let bare_host = host
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .to_string();
     let host_is_ip = bare_host.parse::<IpAddr>().is_ok();
     let addrs: Vec<SocketAddr> = if let Ok(ip) = bare_host.parse::<IpAddr>() {
         vec![SocketAddr::new(ip, port)]
@@ -262,19 +293,32 @@ async fn resolve_pinned(address: &str, cfg: &FetchConfig) -> Result<Pinned, Fetc
                     debug_net(format!("resolved {bare_host} via DoH -> {found:?}"));
                     found
                 }
-                None => return Err(FetchError::unreadable(format!("could not resolve {bare_host}"))),
+                None => {
+                    return Err(FetchError::unreadable(format!(
+                        "could not resolve {bare_host}"
+                    )));
+                }
             },
         }
     };
     // Containers often have no IPv6 route; prefer IPv4 like the original.
     let Some(chosen) = addrs.iter().min_by_key(|a| u8::from(a.is_ipv6())).copied() else {
-        return Err(FetchError::unreadable(format!("could not resolve {bare_host}")));
+        return Err(FetchError::unreadable(format!(
+            "could not resolve {bare_host}"
+        )));
     };
-    let allowed = cfg.allow_private || cfg.test_allowed_ip == Some(chosen.ip()) || public_ip(chosen.ip());
+    let allowed =
+        cfg.allow_private || cfg.test_allowed_ip == Some(chosen.ip()) || public_ip(chosen.ip());
     if !allowed {
-        return Err(FetchError::unreadable(format!("{bare_host} is not a public address")));
+        return Err(FetchError::unreadable(format!(
+            "{bare_host} is not a public address"
+        )));
     }
-    Ok(Pinned { host: bare_host, host_is_ip, addr: chosen })
+    Ok(Pinned {
+        host: bare_host,
+        host_is_ip,
+        addr: chosen,
+    })
 }
 
 fn map_request_error(error: wreq::Error) -> FetchError {
@@ -283,23 +327,32 @@ fn map_request_error(error: wreq::Error) -> FetchError {
     }
     let text = error.to_string();
     let text = text.split(". See ").next().unwrap_or("").trim().to_string();
-    if text.to_ascii_lowercase().contains("timed out") || text.to_ascii_lowercase().contains("timeout") {
+    if text.to_ascii_lowercase().contains("timed out")
+        || text.to_ascii_lowercase().contains("timeout")
+    {
         return FetchError::unreadable("could not load the page: timed out");
     }
     FetchError::unreadable(format!("could not load the page: {text}"))
 }
 
 fn contains(haystack: &[u8], needle: &[u8]) -> bool {
-    !needle.is_empty() && haystack.windows(needle.len()).any(|window| window == needle)
+    !needle.is_empty()
+        && haystack
+            .windows(needle.len())
+            .any(|window| window == needle)
 }
 
 pub(crate) fn check_blocked(status: u16, body: &[u8], cfg: &FetchConfig) -> Result<(), FetchError> {
     if cfg.fallbacks {
         if REFUSALS.contains(&status) {
-            return Err(FetchError::blocked(format!("could not load the page: HTTP {status}")));
+            return Err(FetchError::blocked(format!(
+                "could not load the page: HTTP {status}"
+            )));
         }
         if BOT_CHECKS.iter().any(|mark| contains(body, mark)) {
-            return Err(FetchError::blocked("could not load the page: blocked by a bot check"));
+            return Err(FetchError::blocked(
+                "could not load the page: blocked by a bot check",
+            ));
         }
     }
     Ok(())
@@ -385,7 +438,11 @@ pub(crate) async fn load(
         if let Some(body) = &body {
             req = req.body(body.clone());
         }
-        let response = req.timeout(remaining).send().await.map_err(map_request_error)?;
+        let response = req
+            .timeout(remaining)
+            .send()
+            .await
+            .map_err(map_request_error)?;
         let status = response.status().as_u16();
         let location = response
             .headers()
@@ -415,7 +472,9 @@ pub(crate) async fn load(
         jar.store_from_headers(response.headers());
         check_blocked(status, &[], cfg)?;
         if status >= 400 {
-            return Err(FetchError::unreadable(format!("could not load the page: HTTP {status}")));
+            return Err(FetchError::unreadable(format!(
+                "could not load the page: HTTP {status}"
+            )));
         }
         let kind = content_type_header
             .as_deref()
@@ -425,7 +484,11 @@ pub(crate) async fn load(
             .unwrap_or("text/html")
             .trim()
             .to_ascii_lowercase();
-        let kind = if kind.is_empty() { "text/html".to_string() } else { kind };
+        let kind = if kind.is_empty() {
+            "text/html".to_string()
+        } else {
+            kind
+        };
         if !(kind.starts_with("text/")
             || kind.ends_with("json")
             || kind.ends_with("xml")
@@ -450,12 +513,18 @@ pub(crate) async fn load(
         }
         check_blocked(status, &body_bytes, cfg)?;
         let charset = charset_of(content_type_header.as_deref(), &body_bytes);
-        return Ok(Loaded { url: address, kind, charset, body: body_bytes });
+        return Ok(Loaded {
+            url: address,
+            kind,
+            charset,
+            body: body_bytes,
+        });
     }
 
-    Err(FetchError::unreadable("could not load the page: too many redirects"))
+    Err(FetchError::unreadable(
+        "could not load the page: too many redirects",
+    ))
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -505,15 +574,27 @@ mod tests {
 
     #[test]
     fn resolves_relative_links() {
-        assert_eq!(resolve_target("https://site.test/a/b", "../c#x").as_deref(), Some("https://site.test/c#x"));
-        assert_eq!(resolve_target("https://site.test/a", "//other.test/x").as_deref(), Some("https://other.test/x"));
+        assert_eq!(
+            resolve_target("https://site.test/a/b", "../c#x").as_deref(),
+            Some("https://site.test/c#x")
+        );
+        assert_eq!(
+            resolve_target("https://site.test/a", "//other.test/x").as_deref(),
+            Some("https://other.test/x")
+        );
         assert_eq!(resolve_target("not a url", "x"), None);
     }
 
     #[test]
     fn charset_from_header_or_sniffing() {
-        assert_eq!(charset_of(Some("text/html; charset=ISO-8859-1"), b"x").as_deref(), Some("windows-1252"));
-        assert_eq!(charset_of(Some("text/html"), "héllo".as_bytes()).as_deref(), Some("utf-8"));
+        assert_eq!(
+            charset_of(Some("text/html; charset=ISO-8859-1"), b"x").as_deref(),
+            Some("windows-1252")
+        );
+        assert_eq!(
+            charset_of(Some("text/html"), "héllo".as_bytes()).as_deref(),
+            Some("utf-8")
+        );
         assert_eq!(charset_of(Some("text/html"), &[0xff, 0xfe, 0xfd]), None);
     }
 
