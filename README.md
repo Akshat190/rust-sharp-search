@@ -62,17 +62,19 @@ bot-detection systems, higher is better):
 
 | Server | Bot-protected pages fetched | Median fetch | Median search | Peak memory | Tool definitions |
 |---|---:|---:|---:|---:|---:|
-| Exa <sub>hosted</sub> | 44/64 (69%) | 0.52 s | 0.70 s | – | 2,430 chars |
-| **sharp-search** <sub>original</sub> | **42/64 (66%)** | **0.95 s** | **0.92 s** | **235 MB** | **974 chars** |
-| Scrapling stealth <sub>browser</sub> | 31/64 (48%) | 6.68 s | – | 1,226 MB | 49,861 chars |
-| mcp-searxng <sub>browser</sub> | 24/64 (38%) | 2.42 s | 0.42 s | 1,243 MB | 7,602 chars |
+| Exa (hosted) | 44/64 (69%) | 0.52 s | 0.70 s | – | 2,430 chars |
+| **sharp-search** (original) | **42/64 (66%)** | **0.95 s** | **0.92 s** | **235 MB** | **974 chars** |
+| Scrapling stealth (browser) | 31/64 (48%) | 6.68 s | – | 1,226 MB | 49,861 chars |
+| mcp-searxng (browser) | 24/64 (38%) | 2.42 s | 0.42 s | 1,243 MB | 7,602 chars |
 | Scrapling HTTP | 21/64 (33%) | 0.34 s | – | 240 MB | 49,861 chars |
-| wigolo <sub>browser</sub> | 20/64 (31%) | 3.67 s | 2.82 s | 2,682 MB | 36,043 chars |
+| wigolo (browser) | 20/64 (31%) | 3.67 s | 2.82 s | 2,682 MB | 36,043 chars |
 | DuckDuckGo MCP | 15/64 (23%) | 0.22 s | 1.10 s | 94 MB | 3,161 chars |
 | Fetch MCP | 10/64 (16%) | 0.48 s | – | 94 MB | 1,161 chars |
 | open-webSearch | 8/64 (13%) | 0.45 s | 1.95 s | 176 MB | 2,792 chars |
-| Claude Code <sub>built-in</sub> | 8/64 (13%) | 2.18 s | 5.49 s | – | 2,024 chars |
-| Playwright MCP <sub>browser</sub> | 6/64 (9%) | 0.82 s | – | 773 MB | 22,260 chars |
+| Claude Code (built-in) | 8/64 (13%) | 2.18 s | 5.49 s | – | 2,024 chars |
+| Playwright MCP (browser) | 6/64 (9%) | 0.82 s | – | 773 MB | 22,260 chars |
+
+The upstream table also lists search hits (queries out of 30 with the expected page in the top 5), Docker image size and tool counts per server; those columns are omitted here for width.
 
 **Sharpsight, measured in this repo** (Windows x64 release binary, 2026-12-25; reproduce with
 the commands below):
