@@ -105,6 +105,15 @@ node scripts/bench.mjs <path-to-sharpsight>  # live search hit-rate + latency be
 > Cloudflare scored lower on this IP. The Wayback fallback recovered several pages that stayed
 > blocked when requested directly.
 
+### At a glance: how Sharpsight compares
+
+- **Smallest tool schema in the table:** 925 characters for both tools (original: 974; Fetch MCP: 1,161; Scrapling: 49,861).
+- **Lowest measured peak memory:** 24 MB working set on Windows (the lowest upstream figure is 94 MB; the original sharp-search used 235 MB). Measurement methods differ, so treat this as directional.
+- **Fast fetch:** 0.26 s median in the latest run, versus 0.52 s for Exa, 0.95 s for the original sharp-search and 2.42 s for mcp-searxng. Scrapling HTTP (0.34 s) is faster but only fetched 33% of pages.
+- **Fast search:** 0.63 s median, versus 0.70 s for Exa and 0.92 s for the original; only mcp-searxng (0.42 s) is quicker in the upstream table.
+- **Bot-protected pages:** 38/61 (62%) on this network with default fallbacks enabled (33–38/61 across runs; the original scored 42/64 on its author's network — IP reputation decides most of this).
+- **Zero runtime dependencies:** one 11.1 MB binary — no Docker, Python, Node.js, SearXNG service, browser or API keys.
+
 ## How it works
 
 <img src="docs/how-it-works.svg" width="100%" alt="Architecture of Sharpsight: an MCP client calls search and fetch on one Rust binary. search fans out to DuckDuckGo, Bing and Wikipedia and merges results. fetch goes through an SSRF guard, the wreq Safari profile, a QuickJS + linkedom sandbox that solves JavaScript bot checks offline, link-preview agent fallbacks, and an html5ever HTML-to-Markdown converter; output is chunked Markdown wrapped in untrusted-web-content.">
