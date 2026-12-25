@@ -108,7 +108,8 @@ node scripts/bench.mjs <path-to-sharpsight>  # live search hit-rate + latency be
 
 - **`search`** asks DuckDuckGo (HTML, with a lite fallback), Bing and Wikipedia at the same time,
   merges the results round-robin and removes duplicates. Set `SEARXNG_URL` (or pass `--searxng-url <URL>`)
-  to query a SearXNG instance instead. `!!` shortcuts are rejected.
+  to query a SearXNG instance instead. `!!` shortcuts are rejected. Answers are cached in memory for 5 minutes, and all engines
+  share one pooled HTTP client so repeated searches reuse TLS connections.
 - **`fetch`** resolves the host (system DNS, with a DNS-over-HTTPS fallback at fixed IPs if the
   system resolver fails), refuses anything that is not a public IP, pins the connection to the
   checked address and follows redirects manually, checking every hop. It downloads with the

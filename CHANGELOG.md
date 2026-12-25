@@ -6,6 +6,12 @@ All notable changes to Sharpsight are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Faster repeated searches:** search answers for identical query/limit pairs are cached in memory
+  for 5 minutes (LRU, 128 entries), and all engines now share one pooled HTTP client so repeated
+  searches reuse TLS connections instead of handshaking with every engine each time.
+
 ### Changed
 
 - **Project renamed to Sharpsight.** The binary, crate, npm packages and platform packages are now

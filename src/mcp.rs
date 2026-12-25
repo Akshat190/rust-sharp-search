@@ -5,6 +5,7 @@
 //! (error codes, notification handling, HTTP status codes, origin checks).
 
 use std::sync::Arc;
+use std::time::Instant;
 
 use serde_json::{Map, Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -13,7 +14,7 @@ use tokio::sync::{Mutex, Semaphore};
 
 use crate::fetch::{self, FetchConfig};
 use crate::pages::{PAGE_CHARACTERS, PageCache, page_part};
-use crate::search::{self, DEFAULT_LIMIT, MAX_LIMIT, SearchConfig};
+use crate::search::{self, DEFAULT_LIMIT, MAX_LIMIT, SearchCache, SearchConfig};
 
 pub const PROTOCOL_VERSION: &str = "2025-11-25";
 pub const SERVER_NAME: &str = "sharpsight";
@@ -27,6 +28,7 @@ pub struct App {
     pub fetch_config: FetchConfig,
     pub search_config: SearchConfig,
     pub cache: Mutex<PageCache>,
+    pub search_cache: Mutex<SearchCache>,
     pub work: Semaphore,
     pub page_characters: usize,
 }
@@ -37,6 +39,7 @@ impl App {
             fetch_config,
             search_config,
             cache: Mutex::new(PageCache::new(crate::pages::KEPT_PAGES)),
+            search_cache: Mutex::new(SearchCache::new()),
             work: Semaphore::new(CONCURRENT_CALLS),
             page_characters: PAGE_CHARACTERS,
         }
@@ -132,7 +135,20 @@ pub async fn call_tool(
             }
             let limit = number(arguments.get("limit"), DEFAULT_LIMIT as i64)
                 .clamp(1, MAX_LIMIT as i64) as usize;
-            search::search(query, limit, &app.search_config).await
+            if let Some(answer) = app
+                .search_cache
+                .lock()
+                .await
+                .get(query, limit, Instant::now())
+            {
+                return Ok(answer);
+            }
+            let answer = search::search(query, limit, &app.search_config).await?;
+            app.search_cache
+                .lock()
+                .await
+                .insert(query, limit, answer.clone(), Instant::now());
+            Ok(answer)
         }
         "fetch" => {
             let address = arguments
