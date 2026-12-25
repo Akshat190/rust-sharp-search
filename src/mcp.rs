@@ -16,7 +16,7 @@ use crate::pages::{PAGE_CHARACTERS, PageCache, page_part};
 use crate::search::{self, DEFAULT_LIMIT, MAX_LIMIT, SearchConfig};
 
 pub const PROTOCOL_VERSION: &str = "2025-11-25";
-pub const SERVER_NAME: &str = "sharp-search";
+pub const SERVER_NAME: &str = "sharpsight";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const HTTP_PORT: u16 = 8080;
 const MAX_BODY: usize = 1 << 20;
@@ -238,7 +238,7 @@ pub async fn serve_stdio(app: Arc<App>) -> std::io::Result<()> {
 /// Serve MCP over Streamable HTTP on \`addr\` (\`/mcp\`, POST only, localhost origins only).
 pub async fn serve_http(app: Arc<App>, addr: &str) -> std::io::Result<()> {
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    eprintln!("sharp-search-mcp: listening on http://{addr}/mcp");
+    eprintln!("sharpsight-mcp: listening on http://{addr}/mcp");
     loop {
         let (stream, _) = listener.accept().await?;
         let app = Arc::clone(&app);
@@ -426,7 +426,7 @@ mod tests {
         let app = app();
         let initialized = request(&app, json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}})).await.unwrap();
         assert_eq!(initialized["result"]["protocolVersion"], "2025-11-25");
-        assert_eq!(initialized["result"]["serverInfo"]["name"], "sharp-search");
+        assert_eq!(initialized["result"]["serverInfo"]["name"], "sharpsight");
         assert_eq!(initialized["result"]["capabilities"], json!({"tools": {}}));
         assert_eq!(
             request(

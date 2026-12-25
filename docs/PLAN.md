@@ -1,4 +1,4 @@
-# Sharp Search — build plan and status
+# Sharpsight — build plan and status
 
 Every task below is done and verified unless marked. See the end for the verification commands run.
 
@@ -9,7 +9,7 @@ Every task below is done and verified unless marked. See the end for the verific
 - [x] Write `docs/DESIGN.md`
 
 ## Phase 1 — Project skeleton and search
-- [x] `Cargo.toml`, library + `sharp-search` + `bots` binaries
+- [x] `Cargo.toml`, library + `sharpsight` + `bots` binaries
 - [x] `src/untrusted.rs` — delimiter escaping + tests
 - [x] `src/pages.rs` — 40k-char chunking, LRU cache + tests
 - [x] `src/search.rs` — DuckDuckGo html/lite, Bing (redirect URL decoding), Wikipedia, merge/dedupe, SearXNG JSON formatting, `SEARXNG_URL`, `!!` rejection + tests
@@ -28,8 +28,8 @@ Every task below is done and verified unless marked. See the end for the verific
 - [x] Tests: bot check solved, POST form fields/cookies, location navigation, no navigation, memory limited, time limited, no host access after escaping the VM
 
 ## Phase 4 — Distribution without Docker
-- [x] `npm/sharp-search` wrapper + 5 platform packages (`@sharp-search/<os>-<arch>`) + `scripts/stage-npm.mjs`
-- [x] `scripts/install.ps1`, `scripts/install.sh` (download release binary; `SHARP_SEARCH_REPO` override)
+- [x] `npm/sharpsight` wrapper + 5 platform packages (`@sharpsight/<os>-<arch>`) + `scripts/stage-npm.mjs`
+- [x] `scripts/install.ps1`, `scripts/install.sh` (download release binary; `SHARPSIGHT_REPO` override)
 - [x] `.github/workflows/ci.yml` (Linux + Windows tests)
 - [x] `.github/workflows/release.yml` (5-platform release build, GitHub Release, npm publish when `NPM_TOKEN` set)
 - [x] Optional `Dockerfile`
@@ -56,8 +56,8 @@ Every task below is done and verified unless marked. See the end for the verific
 | `cargo test` | 44 unit passed; 11 integration passed; 0 failed |
 | `scripts/check-mcp.ps1` (release exe) | 6 passed, 0 failed |
 | HTTP test (node script) | initialize 200, notification 202, tools/list 200, fetch 200, GET 405, cross-origin 403, parse error 400, other path 404 |
-| npm wrapper | `--version` works with `SHARP_SEARCH_BIN`; clear error without binary |
-| Release binary | `sharp-search 0.1.0`, 11.0 MB |
+| npm wrapper | `--version` works with `SHARPSIGHT_BIN`; clear error without binary |
+| Release binary | `sharpsight 0.1.0`, 11.0 MB |
 
 ### Environment notes (Windows build prerequisites used)
 - Rust 1.100.1 MSVC, Visual Studio 2022 Build Tools
@@ -89,9 +89,9 @@ Every task below is done and verified unless marked. See the end for the verific
 
 ## Open-source publication (2026-12-25)
 
-- [x] Repository: https://github.com/Akshat190/rust-sharp-search (remote `origin`, default branch `main`)
+- [x] Repository: https://github.com/Akshat190/sharpsight (remote `origin`, default branch `main`)
 - [x] Branch model: `main` = stable; `dev` = integration branch, PRs target `dev` (documented in CONTRIBUTING.md)
-- [x] Brand unified as **Sharp Search** (binary / crate / npm packages remain `sharp-search`); upstream credit to the original sharp-search project kept
+- [x] Brand unified as **Sharpsight** (binary / crate / npm packages remain `sharpsight`); upstream credit to the original sharp-search project kept
 - [x] Links, badges, install scripts, package metadata, docs images and social card updated to the new repository
 - [x] Added Dependabot config, `dev` branch CI triggers, branch model docs, star CTA and H1 on the README
 - [x] Social card PNG regenerated from the updated SVG; SVG deliverables re-rendered and inspected

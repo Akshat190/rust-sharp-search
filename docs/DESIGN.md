@@ -1,4 +1,4 @@
-# Sharp Search — design
+# Sharpsight — design
 
 Status: implemented. Derived from the plan agreed on 2026-12-25.
 
@@ -22,7 +22,7 @@ with no Docker, no Python, no SearXNG service, no Node/Deno runtime and no API k
 ## Architecture
 
 ```
-AI agent ──MCP stdio / HTTP──► sharp-search (single binary)
+AI agent ──MCP stdio / HTTP──► sharpsight (single binary)
   ├─ search ──► DuckDuckGo (html + lite), Bing, Wikipedia concurrent fan-out, merge/dedupe;
   │             optional SEARXNG_URL (JSON, no redirects)
   └─ fetch  ──► SSRF guard (resolve → public IP check → pin connection to IP → manual redirects ≤5)
@@ -82,7 +82,7 @@ AI agent ──MCP stdio / HTTP──► sharp-search (single binary)
 
 - GitHub Releases with prebuilt binaries (Windows x64, Linux x64/arm64, macOS x64/arm64) via
   `.github/workflows/release.yml`.
-- npm wrapper `sharp-search` with per-platform `@sharp-search/<os>-<arch>` optionalDependencies
+- npm wrapper `sharpsight` with per-platform `@sharpsight/<os>-<arch>` optionalDependencies
   (`npm/`, published by `scripts/stage-npm.mjs`).
 - `scripts/install.ps1` / `scripts/install.sh` fetch the latest release binary.
 - `cargo install --git ...`.

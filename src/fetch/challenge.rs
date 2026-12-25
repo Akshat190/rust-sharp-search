@@ -34,8 +34,8 @@ pub fn run_scripts(url: &str, html: &str, cfg: &FetchConfig) -> Option<Challenge
 }
 
 fn debug(message: impl std::fmt::Display) {
-    if std::env::var_os("SHARP_SEARCH_DEBUG").is_some() {
-        eprintln!("sharp-search challenge: {message}");
+    if std::env::var_os("SHARPSIGHT_DEBUG").is_some() {
+        eprintln!("sharpsight challenge: {message}");
     }
 }
 

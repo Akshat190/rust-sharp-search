@@ -1,6 +1,6 @@
-//! Sharp Search — web search and page fetching MCP server. One binary, no browser, no Docker.
+//! Sharpsight — web search and page fetching MCP server. One binary, no browser, no Docker.
 //!
-//! Usage: sharp-search [--http] [--port <PORT>] [--no-fallbacks] [--searxng-url <URL>]
+//! Usage: sharpsight [--http] [--port <PORT>] [--no-fallbacks] [--searxng-url <URL>]
 //!   --http             MCP Streamable HTTP (default port 8080) instead of stdio
 //!   --port <PORT>      Port for --http (default 8080)
 //!   --searxng-url <URL>  Query this SearXNG instance for search (overrides SEARXNG_URL)
@@ -14,15 +14,15 @@
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use sharp_search::cli::Command;
-use sharp_search::fetch::FetchConfig;
-use sharp_search::mcp::{App, VERSION, serve_http, serve_stdio};
-use sharp_search::search::SearchConfig;
+use sharpsight::cli::Command;
+use sharpsight::fetch::FetchConfig;
+use sharpsight::mcp::{App, VERSION, serve_http, serve_stdio};
+use sharpsight::search::SearchConfig;
 
 const USAGE: &str =
-    "sharp-search — web search and page fetching MCP server. One binary, no browser, no Docker.
+    "sharpsight — web search and page fetching MCP server. One binary, no browser, no Docker.
 
-Usage: sharp-search [--http] [--port <PORT>] [--no-fallbacks] [--searxng-url <URL>]
+Usage: sharpsight [--http] [--port <PORT>] [--no-fallbacks] [--searxng-url <URL>]
 Options:
   --http               Serve MCP over Streamable HTTP at http://0.0.0.0:<PORT>/mcp (default: stdio)
   --port <PORT>        Port for the HTTP transport (default: 8080)
@@ -41,7 +41,7 @@ fn main() -> ExitCode {
     {
         Ok(runtime) => runtime,
         Err(error) => {
-            eprintln!("sharp-search: could not start the runtime: {error}");
+            eprintln!("sharpsight: could not start the runtime: {error}");
             return ExitCode::FAILURE;
         }
     };
@@ -49,18 +49,18 @@ fn main() -> ExitCode {
 }
 
 async fn run() -> ExitCode {
-    let cli = match sharp_search::cli::parse(std::env::args().skip(1)) {
+    let cli = match sharpsight::cli::parse(std::env::args().skip(1)) {
         Ok(Command::Run(cli)) => cli,
         Ok(Command::Help) => {
             println!("{USAGE}");
             return ExitCode::SUCCESS;
         }
         Ok(Command::Version) => {
-            println!("sharp-search {VERSION}");
+            println!("sharpsight {VERSION}");
             return ExitCode::SUCCESS;
         }
         Err(error) => {
-            eprintln!("sharp-search: {error}\n\n{USAGE}");
+            eprintln!("sharpsight: {error}\n\n{USAGE}");
             return ExitCode::from(2);
         }
     };
@@ -74,11 +74,11 @@ async fn run() -> ExitCode {
     if cli.http {
         let addr = format!("0.0.0.0:{}", cli.port);
         if let Err(error) = serve_http(app, &addr).await {
-            eprintln!("sharp-search: {error}");
+            eprintln!("sharpsight: {error}");
             return ExitCode::FAILURE;
         }
     } else if let Err(error) = serve_stdio(app).await {
-        eprintln!("sharp-search: {error}");
+        eprintln!("sharpsight: {error}");
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS

@@ -1,4 +1,4 @@
-//! Sharp Search: one binary MCP server for web search and page fetching that passes bot checks.
+//! Sharpsight: one binary MCP server for web search and page fetching that passes bot checks.
 
 pub mod cli;
 pub mod fetch;

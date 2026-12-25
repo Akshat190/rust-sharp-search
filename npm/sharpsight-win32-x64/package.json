@@ -1,0 +1,20 @@
+{
+  "name": "@sharpsight/win32-x64",
+  "version": "0.1.0",
+  "description": "Prebuilt sharpsight binary for win32-x64",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Akshat190/sharpsight"
+  },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "files": [
+    "bin/sharpsight.exe"
+  ],
+  "preferUnplugged": true
+}

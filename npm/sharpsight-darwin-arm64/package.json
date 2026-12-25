@@ -1,0 +1,20 @@
+{
+  "name": "@sharpsight/darwin-arm64",
+  "version": "0.1.0",
+  "description": "Prebuilt sharpsight binary for darwin-arm64",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Akshat190/sharpsight"
+  },
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "files": [
+    "bin/sharpsight"
+  ],
+  "preferUnplugged": true
+}

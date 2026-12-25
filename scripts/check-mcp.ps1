@@ -1,6 +1,6 @@
-# End-to-end stdio smoke test for a built sharp-search binary on Windows.
-# Usage: ./scripts/check-mcp.ps1 [-Exe .\target\release\sharp-search.exe]
-param([string]$Exe = "target\release\sharp-search.exe")
+# End-to-end stdio smoke test for a built sharpsight binary on Windows.
+# Usage: ./scripts/check-mcp.ps1 [-Exe .\target\release\sharpsight.exe]
+param([string]$Exe = "target\release\sharpsight.exe")
 $ErrorActionPreference = "Continue"
 $pass = 0; $fail = 0
 function Check($name, $out, [string[]]$patterns) {
@@ -20,7 +20,7 @@ $lines = @(
 Write-Host "stdio"
 $out = ($lines -join "`n") | & $Exe 2>$null
 $raw = $out -join "`n"
-Check "initialize" $raw '"name":"sharp-search"'
+Check "initialize" $raw '"name":"sharpsight"'
 $nonjson = ($out | Where-Object { $_ -notmatch '^\{"(jsonrpc|id)":' }).Count
 Check "stdout has only JSON-RPC" "lines=$nonjson" "lines=0"
 Check "search" $raw '<untrusted-web-content>', 'No results found'

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" role="img" aria-label="Benchmark comparison: upstream sharp-search comparison chart and Sharp Search measurements">
-  <title>Sharp Search benchmarks</title>
-  <desc>Upstream comparison chart plus Sharp Search live measurements: 35 of 61 bot-protected pages fetched, 29 of 30 search top-5 hits, 0.69 s median search, 0.42 s median fetch, 24 MB peak working set, 11 MB binary, 925 characters of tool schema.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" role="img" aria-label="Benchmark comparison: upstream sharpsight comparison chart and Sharpsight measurements">
+  <title>Sharpsight benchmarks</title>
+  <desc>Upstream comparison chart plus Sharpsight live measurements: 35 of 61 bot-protected pages fetched, 29 of 30 search top-5 hits, 0.69 s median search, 0.42 s median fetch, 24 MB peak working set, 11 MB binary, 925 characters of tool schema.</desc>
   <style>
     .bg { fill: #ffffff; }
     .panel { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.3; }
@@ -41,7 +41,7 @@
   </style>
   <rect class="bg" x="0" y="0" width="1200" height="740"/>
   <text class="title" x="40" y="48" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700">Bot-protected pages fetched</text>
-  <text class="sub" x="40" y="72" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14">Two views: the upstream comparison chart, and what Sharp Search measures in this repo.</text>
+  <text class="sub" x="40" y="72" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14">Two views: the upstream comparison chart, and what Sharpsight measures in this repo.</text>
 
   <rect class="panel" x="40" y="96" width="640" height="540" rx="16"/>
   <text class="label" x="64" y="126" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.2">UPSTREAM COMPARISON · OUT OF 64 PAGES · HIGHER IS BETTER</text>
@@ -82,10 +82,10 @@
   <line class="rule" x1="64" y1="558" x2="656" y2="558"/>
   <text class="foot" x="64" y="580" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Figures from the original sharp-search README: 64 bot-protected pages, 11 detection systems.</text>
   <text class="foot" x="64" y="597" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Headless browser: Scrapling stealth, mcp-searxng, wigolo, Playwright MCP. Exa is a hosted service.</text>
-  <text class="foot" x="64" y="614" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Sharp Search is a separate run (right) — scores depend on the network's IP reputation.</text>
+  <text class="foot" x="64" y="614" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Sharpsight is a separate run (right) — scores depend on the network's IP reputation.</text>
 
   <rect class="panel" x="704" y="96" width="456" height="540" rx="16"/>
-  <text class="label" x="728" y="126" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.2">SHARP SEARCH · MEASURED IN THIS REPO</text>
+  <text class="label" x="728" y="126" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.2">SHARPSIGHT · MEASURED IN THIS REPO</text>
   
     <rect class="tile" x="728" y="140" width="200" height="106" rx="12"/>
     <text class="tval" x="744" y="184" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700">35/61</text>
@@ -128,6 +128,6 @@
     <text class="tcap" x="956" y="562" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600">no runtime dependencies</text>
     <text class="tsub" x="956" y="580" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11">no Docker · Python · Node · browser</text>
 
-  <text class="foot" x="40" y="668" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Sharp Search: Windows x64 release binary, 2026-12-25, measured on this network with <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">bots</tspan> and <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">scripts/bench.mjs</tspan>. Bot score ranged 33–35 of 61 across two runs (54–57%); latencies and memory are single-run samples.</text>
+  <text class="foot" x="40" y="668" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Sharpsight: Windows x64 release binary, 2026-12-25, measured on this network with <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">bots</tspan> and <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">scripts/bench.mjs</tspan>. Bot score ranged 33–35 of 61 across two runs (54–57%); latencies and memory are single-run samples.</text>
   <text class="foot" x="40" y="688" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Not directly comparable across networks, machines or dates. Reproduce: <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">cargo run --release --bin bots</tspan> · <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">node scripts/bench.mjs &lt;binary&gt;</tspan></text>
 </svg>

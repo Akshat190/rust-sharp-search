@@ -1,4 +1,4 @@
-//! Command-line argument parsing for the `sharp-search` binary.
+//! Command-line argument parsing for the `sharpsight` binary.
 
 use crate::mcp::HTTP_PORT;
 

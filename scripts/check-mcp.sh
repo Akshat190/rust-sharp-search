@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# End-to-end stdio + HTTP smoke test for a built sharp-search binary (needs curl).
+# End-to-end stdio + HTTP smoke test for a built sharpsight binary (needs curl).
 set -u
-EXE=${1:-./target/release/sharp-search}
+EXE=${1:-./target/release/sharpsight}
 PASS=0; FAIL=0
 
 check() {
@@ -31,7 +31,7 @@ out=$( {
   call 3 fetch '{"url":"http://192.168.1.1/"}'; printf '\n'
   call 4 search '{"query":"!!w wikipedia"}'; printf '\n'
 } | "$EXE" 2>/dev/null )
-check "initialize" "$(grep '"id":0' <<<"$out")" '"name":"sharp-search"'
+check "initialize" "$(grep '"id":0' <<<"$out")" '"name":"sharpsight"'
 check "stdout has only JSON-RPC" "lines=$(grep -cvE '^\{"(jsonrpc|id)":' <<<"$out")" "lines=0"
 check "search" "$(grep '"id":1' <<<"$out")" "${SEARCHED[@]}"
 check "fetch" "$(grep '"id":2' <<<"$out")" '# Example Domain'

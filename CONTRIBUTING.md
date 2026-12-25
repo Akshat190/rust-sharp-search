@@ -1,6 +1,6 @@
-# Contributing to Sharp Search
+# Contributing to Sharpsight
 
-Thanks for wanting to make Sharp Search better! **Everyone is welcome** — first-time contributors,
+Thanks for wanting to make Sharpsight better! **Everyone is welcome** — first-time contributors,
 seasoned Rust developers, web-scraping nerds, technical writers and people who just found a site that
 doesn't load. This guide keeps contributions fast to review and easy to ship.
 
@@ -21,10 +21,10 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). For sec
 ## Ways to contribute
 
 - **Report a bug or a page that fails to fetch** — open a
-  [bug report](https://github.com/Akshat190/rust-sharp-search/issues/new?template=bug_report.yml)
+  [bug report](https://github.com/Akshat190/sharpsight/issues/new?template=bug_report.yml)
   with the URL and the tool output.
 - **Suggest a feature or a new search engine** — open a
-  [feature request](https://github.com/Akshat190/rust-sharp-search/issues/new?template=feature_request.yml).
+  [feature request](https://github.com/Akshat190/sharpsight/issues/new?template=feature_request.yml).
 - **Improve docs, examples or the README** — small doc PRs are very welcome.
 - **Write code** — bug fixes, new search-engine parsers, Markdown edge cases, bot-check DOM APIs,
   tests, benchmarks, CI or platform support.
@@ -55,14 +55,14 @@ The first build compiles BoringSSL and takes ~5–10 minutes; later builds are s
 | Task | Command |
 |---|---|
 | Debug build | `cargo build` |
-| Release binary | `cargo build --release --bin sharp-search` |
+| Release binary | `cargo build --release --bin sharpsight` |
 | Run tests (offline) | `cargo test` |
-| Run the server on stdio | `cargo run --release --bin sharp-search` |
-| Run Streamable HTTP | `cargo run --release --bin sharp-search -- --http` |
+| Run the server on stdio | `cargo run --release --bin sharpsight` |
+| Run Streamable HTTP | `cargo run --release --bin sharpsight -- --http` |
 | Live bot-detection benchmark | `cargo run --release --bin bots` (filter: `-- --system Cloudflare`) |
-| Live search/fetch benchmark | `node scripts/bench.mjs target/release/sharp-search` |
+| Live search/fetch benchmark | `node scripts/bench.mjs target/release/sharpsight` |
 | Rebuild embedded JS bundle | `cd challenge-bundle && npm install && npm run build` |
-| Smoke test stdio (+ HTTP) | `./scripts/check-mcp.sh ./target/release/sharp-search` or `./scripts/check-mcp.ps1 -Exe .\target\release\sharp-search.exe` |
+| Smoke test stdio (+ HTTP) | `./scripts/check-mcp.sh ./target/release/sharpsight` or `./scripts/check-mcp.ps1 -Exe .\target\release\sharpsight.exe` |
 
 `cargo test` is fully **offline**: integration tests in `tests/offline.rs` start a local mock website
 on loopback and the SSRF test hook allows only `127.0.0.1`. If you add a test that needs the network,
@@ -128,7 +128,7 @@ More background: [docs/DESIGN.md](docs/DESIGN.md) (decisions and parity rules) a
 - **Tests:** add or update tests for behaviour changes; keep `cargo test` offline and fast.
 - **Dependencies:** prefer the existing crates; a new dependency needs a reason in the PR
   (maintenance, build requirements, binary size).
-- **Parity:** Sharp Search follows the original sharp-search's output format and error messages
+- **Parity:** Sharpsight follows the original sharp-search's output format and error messages
   where it makes sense. If you intentionally change behaviour, say so in the PR and update the README.
 - **Comments:** explain *why*, not *what*; avoid noise.
 - **Commits/PRs:** one logical change per PR; clear title and description using the PR template.
@@ -149,16 +149,16 @@ fine for early feedback.
 
 ## Releasing (maintainers)
 
-1. Update the version in `Cargo.toml`, `npm/sharp-search/package.json` and the five
-   `npm/sharp-search-*/package.json` files (and the banner/social card version if you like); update
+1. Update the version in `Cargo.toml`, `npm/sharpsight/package.json` and the five
+   `npm/sharpsight-*/package.json` files (and the banner/social card version if you like); update
    `CHANGELOG.md`.
 2. Merge `dev` into `main` (`git checkout main && git merge --ff-only dev`), then tag and push: `git tag vX.Y.Z && git push origin main dev vX.Y.Z`.
 3. The [release workflow](.github/workflows/release.yml) builds the five platform binaries, attaches
    them to the GitHub Release and publishes the staged npm packages when `NPM_TOKEN` is configured.
-4. Verify the release assets and `npx -y sharp-search --version`.
+4. Verify the release assets and `npx -y sharpsight --version`.
 
 ## Questions?
 
 Read [docs/FAQ.md](docs/FAQ.md) first — it covers setup, troubleshooting and build questions.
-Then open a [discussion or issue](https://github.com/Akshat190/rust-sharp-search/issues) — no
+Then open a [discussion or issue](https://github.com/Akshat190/sharpsight/issues) — no
 question is too small. Happy hacking!

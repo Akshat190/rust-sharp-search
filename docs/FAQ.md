@@ -1,12 +1,12 @@
 # Frequently asked questions
 
-Short answers to the questions people ask most about **Sharp Search**. For install steps see the
+Short answers to the questions people ask most about **Sharpsight**. For install steps see the
 [README](../README.md), for contributing see [CONTRIBUTING.md](../CONTRIBUTING.md), and for security
 reports see [SECURITY.md](../SECURITY.md).
 
 ## General
 
-### What is Sharp Search?
+### What is Sharpsight?
 
 A single Rust binary that speaks the [Model Context Protocol](https://modelcontextprotocol.io) and
 exposes two read-only tools to AI agents: `search` (web search) and `fetch` (read a web page as
@@ -15,7 +15,7 @@ SearXNG, or API keys.
 
 ### How does it relate to the original sharp-search?
 
-Sharp Search is an independent Rust reimplementation of the original
+Sharpsight is an independent Rust reimplementation of the original
 sharp-search project (MIT). It follows the original's
 tool behaviour and output format while replacing the Python/SearXNG/Deno stack with one binary:
 `wreq` for Safari TLS impersonation, an embedded QuickJS + linkedom sandbox for JavaScript bot
@@ -24,13 +24,13 @@ the README credits and links the original numbers.
 
 ### Is it free? Can I use it commercially?
 
-Yes. Sharp Search is [MIT licensed](../LICENSE). You can use, modify and redistribute it, including
+Yes. Sharpsight is [MIT licensed](../LICENSE). You can use, modify and redistribute it, including
 commercially, as long as the copyright and license notice are kept. Contributions are welcome under
 the same license.
 
 ### What do I need installed to *run* it?
 
-Nothing else. Grab the prebuilt binary for Windows, Linux or macOS, or run `npx -y sharp-search`.
+Nothing else. Grab the prebuilt binary for Windows, Linux or macOS, or run `npx -y sharpsight`.
 No Docker, no Python, no Node.js (unless you use the npm wrapper), no browser, no API keys.
 
 ### Which platforms are supported?
@@ -48,9 +48,9 @@ Any MCP client that can start a stdio server or connect to Streamable HTTP: Clau
 Cursor, VS Code, Claude Desktop, and others. Typical setup:
 
 ```sh
-claude mcp add -s user sharp-search -- sharp-search
+claude mcp add -s user sharpsight -- sharpsight
 # or without installing:
-claude mcp add -s user sharp-search -- npx -y sharp-search
+claude mcp add -s user sharpsight -- npx -y sharpsight
 ```
 
 ### How do I configure Claude Desktop?
@@ -63,23 +63,23 @@ Add the server to `claude_desktop_config.json`:
 ```json
 {
   "mcpServers": {
-    "sharp-search": {
-      "command": "C:\\path\\to\\sharp-search.exe",
+    "sharpsight": {
+      "command": "C:\\path\\to\\sharpsight.exe",
       "args": []
     }
   }
 }
 ```
 
-Restart Claude Desktop afterwards. If the binary is on your `PATH`, `"command": "sharp-search"` is
-enough. On macOS/Linux you can also use `"command": "npx", "args": ["-y", "sharp-search"]`.
+Restart Claude Desktop afterwards. If the binary is on your `PATH`, `"command": "sharpsight"` is
+enough. On macOS/Linux you can also use `"command": "npx", "args": ["-y", "sharpsight"]`.
 
 ### How do I use the HTTP transport?
 
 Start the server with `--http` (optionally choosing the port):
 
 ```sh
-sharp-search --http --port 9000
+sharpsight --http --port 9000
 ```
 
 Then `POST` JSON-RPC messages to `http://127.0.0.1:9000/mcp`. Requests from non-localhost browser
@@ -131,8 +131,8 @@ never followed for search, and the server returns a clear error instead:
 Set `SEARXNG_URL` (or pass the `--searxng-url <URL>` flag, which takes priority):
 
 ```sh
-SEARXNG_URL=http://127.0.0.1:8888 sharp-search
-sharp-search --searxng-url http://127.0.0.1:8888
+SEARXNG_URL=http://127.0.0.1:8888 sharpsight
+sharpsight --searxng-url http://127.0.0.1:8888
 ```
 
 The instance must allow JSON output in its `settings.yml`:
@@ -144,12 +144,12 @@ search:
     - json
 ```
 
-Sharp Search calls `<url>/search?q=…&format=json`, does not follow redirects, and formats answers,
+Sharpsight calls `<url>/search?q=…&format=json`, does not follow redirects, and formats answers,
 infoboxes, results and failed engines the same way as the original project.
 
 ### Why don't results match Google exactly?
 
-Sharp Search merges DuckDuckGo, Bing and Wikipedia results round-robin and removes duplicate URLs.
+Sharpsight merges DuckDuckGo, Bing and Wikipedia results round-robin and removes duplicate URLs.
 Ranking therefore differs from any single engine. The merge favours diversity across engines.
 
 ---
@@ -159,7 +159,7 @@ Ranking therefore differs from any single engine. The merge favours diversity ac
 ### A site returns HTTP 403, 401 or 429. Why?
 
 Many large sites (Cloudflare, DataDome, PerimeterX, Kasada, …) decide whether to answer based on the
-client's IP reputation, cookies and TLS/HTTP fingerprint. Sharp Search sends a Safari fingerprint and
+client's IP reputation, cookies and TLS/HTTP fingerprint. Sharpsight sends a Safari fingerprint and
 retries refused pages as link-preview agents, but a site can still refuse requests from your network
 (or a data-centre IP). This is the most common reason for a fetch failure. Options:
 
@@ -182,7 +182,7 @@ IP address, so your result may differ.
 
 ### How do I see what the bot-check sandbox is doing?
 
-Run with `SHARP_SEARCH_DEBUG=1`. Diagnostics such as sandbox errors and DNS resolution go to
+Run with `SHARPSIGHT_DEBUG=1`. Diagnostics such as sandbox errors and DNS resolution go to
 `stderr`; `stdout` stays reserved for MCP messages.
 
 ### Does it solve CAPTCHAs?
@@ -245,9 +245,9 @@ Commit the regenerated bundle. Do not edit `assets/challenge.bundle.js` by hand.
 ```sh
 cargo test                                      # offline suite (68 unit + 11 integration tests)
 cargo run --release --bin bots                  # live bot-detection benchmark (61 sites)
-node scripts/bench.mjs target/release/sharp-search   # live search/fetch latency and hit rate
-./scripts/check-mcp.sh ./target/release/sharp-search # stdio + HTTP smoke test (Linux/macOS)
-./scripts/check-mcp.ps1 -Exe .\target\release\sharp-search.exe  # stdio smoke test (Windows)
+node scripts/bench.mjs target/release/sharpsight   # live search/fetch latency and hit rate
+./scripts/check-mcp.sh ./target/release/sharpsight # stdio + HTTP smoke test (Linux/macOS)
+./scripts/check-mcp.ps1 -Exe .\target\release\sharpsight.exe  # stdio smoke test (Windows)
 ```
 
 `cargo test` needs no network: it uses a loopback mock website.
@@ -261,7 +261,7 @@ and bug reports. Everyone is welcome.
 
 ### Something else is broken
 
-Search the [issues](https://github.com/Akshat190/rust-sharp-search/issues) first, then open a
-[bug report](https://github.com/Akshat190/rust-sharp-search/issues/new?template=bug_report.yml) with
+Search the [issues](https://github.com/Akshat190/sharpsight/issues) first, then open a
+[bug report](https://github.com/Akshat190/sharpsight/issues/new?template=bug_report.yml) with
 your OS, version, how you installed it, the URL or query and the tool output. For security problems,
 use private reporting as described in [SECURITY.md](../SECURITY.md).

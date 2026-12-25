@@ -1,19 +1,19 @@
 [package]
-name = "sharp-search"
+name = "sharpsight"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 description = "Web search and page fetching MCP server that passes bot checks. No browser, no Docker, no API keys."
 license = "MIT"
-repository = "https://github.com/Akshat190/rust-sharp-search"
-default-run = "sharp-search"
+repository = "https://github.com/Akshat190/sharpsight"
+default-run = "sharpsight"
 
 [lib]
-name = "sharp_search"
+name = "sharpsight"
 path = "src/lib.rs"
 
 [[bin]]
-name = "sharp-search"
+name = "sharpsight"
 path = "src/main.rs"
 
 [[bin]]
