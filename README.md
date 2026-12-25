@@ -43,7 +43,7 @@ Node.js/Deno, no API keys. Just one ~11 MB executable.
 |---|---|
 | **Bot-check pages actually load** | Safari TLS/HTTP2 fingerprint, JavaScript checks solved in an embedded QuickJS sandbox, and Slack/iMessage link-preview fallbacks. |
 | **One binary, zero runtime** | 11 MB, starts in milliseconds. No Docker image, no Python venv, no SearXNG service, no Node or Deno process, no browser to install. |
-| **Search that just works** | Queries DuckDuckGo, Bing and Wikipedia concurrently, merges and dedupes results. Point `SEARXNG_URL` at your own SearXNG to use that instead. |
+| **Search that just works** | Queries DuckDuckGo, Bing and Wikipedia concurrently, merges and dedupes results. Point `SEARXNG_URL` (or `--searxng-url <URL>`) at your own SearXNG to use that instead. |
 | **Built for agents** | Long pages come back in 40 000-character chunks with an `offset` to continue; everything from the web is wrapped in `<untrusted-web-content>` so page text cannot spoof tool output. |
 | **Safe by default** | Fetches only reach public IPs (checked on every redirect), the connection is pinned to the checked IP, bodies are capped at 2 MB and fetches at 30 s, and bot-check scripts run with no host filesystem, network or process access. |
 | **Tiny tool schema** | Both tool definitions together are 925 characters, leaving more context for real work. |
@@ -106,8 +106,8 @@ node scripts/bench.mjs <path-to-sharp-search>  # live search hit-rate + latency 
 <img src="docs/how-it-works.svg" width="100%" alt="Architecture of Sharp Search: an MCP client calls search and fetch on one Rust binary. search fans out to DuckDuckGo, Bing and Wikipedia and merges results. fetch goes through an SSRF guard, the wreq Safari profile, a QuickJS + linkedom sandbox that solves JavaScript bot checks offline, link-preview agent fallbacks, and an html5ever HTML-to-Markdown converter; output is chunked Markdown wrapped in untrusted-web-content.">
 
 - **`search`** asks DuckDuckGo (HTML, with a lite fallback), Bing and Wikipedia at the same time,
-  merges the results round-robin and removes duplicates. Set `SEARXNG_URL` to query a SearXNG
-  instance instead. `!!` shortcuts are rejected.
+  merges the results round-robin and removes duplicates. Set `SEARXNG_URL` (or pass `--searxng-url <URL>`)
+  to query a SearXNG instance instead. `!!` shortcuts are rejected.
 - **`fetch`** resolves the host (system DNS, with a DNS-over-HTTPS fallback at fixed IPs if the
   system resolver fails), refuses anything that is not a public IP, pins the connection to the
   checked address and follows redirects manually, checking every hop. It downloads with the
@@ -225,6 +225,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fetch","ar
 |---|---|
 | `--http` | Serve MCP over Streamable HTTP instead of stdio |
 | `--port <PORT>` | Port for `--http` (default `8080`, range `1`–`65535`) |
+| `--searxng-url <URL>` | Query this SearXNG instance for `search` (overrides `SEARXNG_URL`) |
 | `--no-fallbacks` | Don't retry blocked or sparse pages as Slackbot/iMessage link-preview agents |
 | `-V`, `--version` | Print the version |
 | `-h`, `--help` | Print usage |

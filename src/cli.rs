@@ -11,6 +11,8 @@ pub struct Cli {
     pub fallbacks: bool,
     /// Port for the HTTP transport (ignored for stdio).
     pub port: u16,
+    /// SearXNG base URL from the command line (overrides the `SEARXNG_URL` environment variable).
+    pub searxng_url: Option<String>,
 }
 
 impl Default for Cli {
@@ -19,6 +21,7 @@ impl Default for Cli {
             http: false,
             fallbacks: true,
             port: HTTP_PORT,
+            searxng_url: None,
         }
     }
 }
@@ -53,9 +56,17 @@ where
                     .ok_or_else(|| "option --port needs a value".to_string())?;
                 cli.port = parse_port(&value)?;
             }
+            "--searxng-url" => {
+                let value = iter
+                    .next()
+                    .ok_or_else(|| "option --searxng-url needs a value".to_string())?;
+                cli.searxng_url = Some(parse_searxng_url(&value)?);
+            }
             other => {
                 if let Some(value) = other.strip_prefix("--port=") {
                     cli.port = parse_port(value)?;
+                } else if let Some(value) = other.strip_prefix("--searxng-url=") {
+                    cli.searxng_url = Some(parse_searxng_url(value)?);
                 } else {
                     return Err(format!("unknown option: {other}"));
                 }
@@ -72,6 +83,16 @@ fn parse_port(value: &str) -> Result<u16, String> {
         return Err(invalid());
     }
     Ok(port)
+}
+
+fn parse_searxng_url(value: &str) -> Result<String, String> {
+    let invalid = || format!("invalid SearXNG URL: {value} (expected http:// or https://)");
+    let trimmed = value.trim();
+    let parsed = url::Url::parse(trimmed).map_err(|_| invalid())?;
+    if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
+        return Err(invalid());
+    }
+    Ok(trimmed.trim_end_matches('/').to_string())
 }
 
 #[cfg(test)]
@@ -92,7 +113,8 @@ mod tests {
             Cli {
                 http: false,
                 fallbacks: true,
-                port: 8080
+                port: 8080,
+                searxng_url: None
             }
         );
     }
@@ -104,7 +126,8 @@ mod tests {
             Cli {
                 http: true,
                 fallbacks: false,
-                port: 8080
+                port: 8080,
+                searxng_url: None
             }
         );
     }
@@ -129,6 +152,46 @@ mod tests {
             let error = parse(&args).unwrap_err();
             assert!(
                 error.contains("--port") || error.contains("invalid port"),
+                "{args:?}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn searxng_url_forms() {
+        assert_eq!(
+            run(&["--searxng-url", "http://127.0.0.1:8888"])
+                .searxng_url
+                .as_deref(),
+            Some("http://127.0.0.1:8888")
+        );
+        assert_eq!(
+            run(&["--searxng-url=https://search.example/"])
+                .searxng_url
+                .as_deref(),
+            Some("https://search.example")
+        );
+        assert_eq!(
+            run(&["--searxng-url", "  https://search.example/base/  "])
+                .searxng_url
+                .as_deref(),
+            Some("https://search.example/base")
+        );
+    }
+
+    #[test]
+    fn invalid_searxng_urls_are_errors() {
+        for args in [
+            vec!["--searxng-url"],
+            vec!["--searxng-url="],
+            vec!["--searxng-url", "not-a-url"],
+            vec!["--searxng-url", "ftp://example.com"],
+            vec!["--searxng-url", "http://"],
+            vec!["--searxng-url=file:///etc/passwd"],
+        ] {
+            let error = parse(&args).unwrap_err();
+            assert!(
+                error.contains("--searxng-url") || error.contains("invalid SearXNG URL"),
                 "{args:?}: {error}"
             );
         }
