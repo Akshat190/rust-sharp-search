@@ -9,6 +9,8 @@ pub struct Cli {
     pub http: bool,
     /// Retry blocked or sparse pages as link-preview user agents.
     pub fallbacks: bool,
+    /// Fall back to an Internet Archive snapshot when a page is still blocked or fails.
+    pub archive_fallback: bool,
     /// Port for the HTTP transport (ignored for stdio).
     pub port: u16,
     /// SearXNG base URL from the command line (overrides the `SEARXNG_URL` environment variable).
@@ -20,6 +22,7 @@ impl Default for Cli {
         Self {
             http: false,
             fallbacks: true,
+            archive_fallback: true,
             port: HTTP_PORT,
             searxng_url: None,
         }
@@ -48,6 +51,7 @@ where
         match arg.as_str() {
             "--http" => cli.http = true,
             "--no-fallbacks" => cli.fallbacks = false,
+            "--no-archive" => cli.archive_fallback = false,
             "-h" | "--help" => return Ok(Command::Help),
             "-V" | "--version" => return Ok(Command::Version),
             "--port" => {
@@ -113,6 +117,8 @@ mod tests {
             Cli {
                 http: false,
                 fallbacks: true,
+
+                archive_fallback: true,
                 port: 8080,
                 searxng_url: None
             }
@@ -126,6 +132,8 @@ mod tests {
             Cli {
                 http: true,
                 fallbacks: false,
+
+                archive_fallback: true,
                 port: 8080,
                 searxng_url: None
             }
@@ -195,6 +203,14 @@ mod tests {
                 "{args:?}: {error}"
             );
         }
+    }
+
+    #[test]
+    fn no_archive_flag() {
+        assert!(run(&[]).archive_fallback);
+        let cli = run(&["--no-archive"]);
+        assert!(!cli.archive_fallback);
+        assert!(cli.fallbacks);
     }
 
     #[test]

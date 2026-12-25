@@ -104,10 +104,13 @@ All text that comes from the web (search results and fetched pages) is wrapped i
 is escaped, so a page cannot pretend to end the wrapper and inject instructions into the agent's
 context. Treat everything inside the wrapper as untrusted data.
 
-### How do I turn off the link-preview retries?
+### How do I turn off the link-preview or archive retries?
 
 Pass `--no-fallbacks`. The server then requests each page once with the Safari profile and does not
-retry refused or sparse pages as the Slackbot / iMessage link-preview user agents.
+retry refused or sparse pages as link-preview user agents, and does not look up Wayback Machine
+snapshots.
+
+Pass `--no-archive` to keep the link-preview agent retries but skip the Internet Archive fallback.
 
 ---
 
@@ -160,11 +163,12 @@ Ranking therefore differs from any single engine. The merge favours diversity ac
 
 Many large sites (Cloudflare, DataDome, PerimeterX, Kasada, …) decide whether to answer based on the
 client's IP reputation, cookies and TLS/HTTP fingerprint. Sharpsight sends a Safari fingerprint and
-retries refused pages as link-preview agents, but a site can still refuse requests from your network
-(or a data-centre IP). This is the most common reason for a fetch failure. Options:
+retries refused pages as link-preview agents and, as a last resort, reads the closest Wayback Machine
+snapshot (prefixed with an `> Archived copy from the Wayback Machine: …` note), but a site can still
+refuse requests from your network (or a data-centre IP). This is the most common reason for a fetch failure. Options:
 
 - try from another network,
-- try `--no-fallbacks` to see the raw refusal,
+- try `--no-fallbacks` to see the raw refusal (or `--no-archive` to skip only the archive fallback),
 - open a bug report with the URL and the tool output.
 
 ### Why do I get "… is not a public address"?
@@ -243,7 +247,7 @@ Commit the regenerated bundle. Do not edit `assets/challenge.bundle.js` by hand.
 ### How do I run the tests and benchmarks?
 
 ```sh
-cargo test                                      # offline suite (68 unit + 11 integration tests)
+cargo test                                      # offline suite (74 unit + 11 integration tests)
 cargo run --release --bin bots                  # live bot-detection benchmark (61 sites)
 node scripts/bench.mjs target/release/sharpsight   # live search/fetch latency and hit rate
 ./scripts/check-mcp.sh ./target/release/sharpsight # stdio + HTTP smoke test (Linux/macOS)

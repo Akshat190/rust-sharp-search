@@ -6,6 +6,7 @@
 //! navigation they trigger. When a page refuses the Safari request it is retried as the link
 //! preview agents of Slack and iMessage (unless --no-fallbacks).
 
+pub mod archive;
 pub mod challenge;
 pub mod markdown;
 pub mod net;
@@ -33,15 +34,21 @@ pub const REFUSALS: [u16; 5] = [202, 401, 403, 405, 429];
 /// Anubis and Akamai, which answer 200.
 pub const BOT_CHECKS: [&[u8]; 2] = [b"id=\"anubis_version\"", b"id=\"sec-if-cpt-container\""];
 /// The link previews of Slack and iMessage.
-pub const AGENTS: [&str; 2] = [
+pub const AGENTS: [&str; 6] = [
     "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 (KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0",
+    "WhatsApp/2.23.20.0",
+    "TelegramBot (like TwitterBot)",
+    "Discordbot/2.0; +https://discordapp.com",
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
 ];
 
 /// Configuration for fetching. The defaults match the original server.
 #[derive(Debug, Clone)]
 pub struct FetchConfig {
     pub fallbacks: bool,
+    /// Fall back to an Internet Archive snapshot when a page is blocked or fails with an HTTP error.
+    pub archive_fallback: bool,
     pub timeout: Duration,
     pub rounds: usize,
     pub max_bytes: usize,
@@ -59,6 +66,7 @@ impl Default for FetchConfig {
     fn default() -> Self {
         Self {
             fallbacks: true,
+            archive_fallback: true,
             timeout: TIMEOUT,
             rounds: ROUNDS,
             max_bytes: MAX_BYTES,
@@ -109,6 +117,7 @@ pub async fn fetch(address: &str, cfg: &FetchConfig) -> Result<Page, FetchError>
     let mut jar = Jar::new();
     let mut page: Option<Page> = None;
     let mut refusal: Option<FetchError> = None;
+    let mut direct_error: Option<FetchError> = None;
 
     match fetch_in(&mut jar, address, deadline, cfg, None).await {
         Ok((first, sparse)) => {
@@ -118,29 +127,56 @@ pub async fn fetch(address: &str, cfg: &FetchConfig) -> Result<Page, FetchError>
             page = Some(first);
         }
         Err(FetchError::Blocked(message)) => refusal = Some(FetchError::Blocked(message)),
-        Err(error) => return Err(error),
+        Err(error) => {
+            if archive::allowed(cfg) && archive::eligible(&error) {
+                direct_error = Some(error);
+            } else {
+                return Err(error);
+            }
+        }
     }
 
-    for agent in AGENTS {
-        let mut other_jar = Jar::new();
-        let Ok((other, _)) = fetch_in(&mut other_jar, address, deadline, cfg, Some(agent)).await
-        else {
-            continue;
-        };
-        // Some sites answer the agents they don't serve with an empty page.
-        let other_len = other.text.chars().count();
-        let page_len = page.as_ref().map(|p| p.text.chars().count()).unwrap_or(0);
-        if other_len > page_len {
-            return Ok(other);
+    if page.is_some() || refusal.is_some() {
+        for agent in AGENTS {
+            // Keep the cookies collected so far (for example a session cookie set by the blocked
+            // response); each agent starts from that jar instead of an empty one.
+            let mut other_jar = jar.clone();
+            let Ok((other, _)) =
+                fetch_in(&mut other_jar, address, deadline, cfg, Some(agent)).await
+            else {
+                continue;
+            };
+            // Some sites answer the agents they don't serve with an empty page.
+            let other_len = other.text.chars().count();
+            let page_len = page.as_ref().map(|p| p.text.chars().count()).unwrap_or(0);
+            if other_len > page_len {
+                return Ok(other);
+            }
         }
     }
 
     if let Some(page) = page {
-        Ok(page)
-    } else {
-        Err(refusal
-            .unwrap_or_else(|| FetchError::Unreadable("could not load the page".to_string())))
+        return Ok(page);
     }
+
+    // Last resort: read an archived copy of a blocked or failing page.
+    if archive::allowed(cfg) {
+        let _slot = archive::acquire().await;
+        if let Some(snapshot) = archive::snapshot_url(address, deadline).await {
+            let mut archived_jar = Jar::new();
+            if let Ok((snapshot_page, _)) =
+                fetch_in(&mut archived_jar, &snapshot, deadline, cfg, None).await
+            {
+                if !snapshot_page.text.is_empty() {
+                    return Ok(archive::archived_page(address, &snapshot, snapshot_page));
+                }
+            }
+        }
+    }
+
+    Err(refusal
+        .or(direct_error)
+        .unwrap_or_else(|| FetchError::Unreadable("could not load the page".to_string())))
 }
 
 async fn fetch_in(

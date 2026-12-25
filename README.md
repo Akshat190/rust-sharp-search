@@ -42,7 +42,7 @@ Node.js/Deno, no API keys. Just one ~11 MB executable.
 
 | | |
 |---|---|
-| **Bot-check pages actually load** | Safari TLS/HTTP2 fingerprint, JavaScript checks solved in an embedded QuickJS sandbox, and Slack/iMessage link-preview fallbacks. |
+| **Bot-check pages actually load** | Safari TLS/HTTP2 fingerprint, JavaScript checks solved in an embedded QuickJS sandbox, link-preview agent fallbacks, and a Wayback Machine archive fallback for pages that stay blocked. |
 | **One binary, zero runtime** | 11 MB, starts in milliseconds. No Docker image, no Python venv, no SearXNG service, no Node or Deno process, no browser to install. |
 | **Search that just works** | Queries DuckDuckGo, Bing and Wikipedia concurrently, merges and dedupes results. Point `SEARXNG_URL` (or `--searxng-url <URL>`) at your own SearXNG to use that instead. |
 | **Built for agents** | Long pages come back in 40 000-character chunks with an `offset` to continue; everything from the web is wrapped in `<untrusted-web-content>` so page text cannot spoof tool output. |
@@ -54,7 +54,7 @@ Node.js/Deno, no API keys. Just one ~11 MB executable.
 
 <picture>
   <source media="(max-width: 767px)" srcset="docs/bench-stacked.svg">
-  <img src="docs/bench.svg" width="100%" alt="Benchmarks: upstream comparison chart (Exa 69%, sharp-search 66%, Scrapling stealth 48%, mcp-searxng 38%, Scrapling HTTP 33%, wigolo 31%, DuckDuckGo MCP 23%, Fetch MCP 16%, open-webSearch 13%, Claude Code 13%, Playwright MCP 9% of 64 bot-protected pages) and Sharpsight measurements: 35/61 bot-protected pages (57%), 29/30 search top-5 hits (97%), 0.69 s median search, 0.42 s median fetch, 24 MB peak working set, 11 MB binary, 925 characters of tool schema, 0 runtime dependencies.">
+  <img src="docs/bench.svg" width="100%" alt="Benchmarks: upstream comparison chart (Exa 69%, sharp-search 66%, Scrapling stealth 48%, mcp-searxng 38%, Scrapling HTTP 33%, wigolo 31%, DuckDuckGo MCP 23%, Fetch MCP 16%, open-webSearch 13%, Claude Code 13%, Playwright MCP 9% of 64 bot-protected pages) and Sharpsight measurements: 38/61 bot-protected pages (62%), 29/30 search top-5 hits (97%), 0.63 s median search, 0.26 s median fetch, 24 MB peak working set, 11 MB binary, 925 characters of tool schema, 0 runtime dependencies.">
 </picture>
 
 **Upstream comparison** (published in the original sharp-search README; 64 pages behind 11
@@ -79,12 +79,12 @@ the commands below):
 
 | Metric | Result | How it was measured |
 |---|---|---|
-| Bot-protected pages fetched | **35/61 (57%)** debug run · 33/61 (54%) release run | `cargo run --release --bin bots` — 61 live sites across Cloudflare, Akamai, DataDome, PerimeterX, Kasada, AWS WAF, Imperva, Anubis, Fastly and in-house checks |
+| Bot-protected pages fetched | **38/61 (62%)** latest run (33–38/61 across runs, 54–62%) | `cargo run --release --bin bots` — 61 live sites across Cloudflare, Akamai, DataDome, PerimeterX, Kasada, AWS WAF, Imperva, Anubis, Fastly and in-house checks; default pipeline incl. link-preview agents and Wayback fallback |
 | Search top-5 hits | **29/30 (97%)** | `node scripts/bench.mjs <binary>` — 30 live queries with an expected domain |
-| Median search latency | **0.69 s** (685 ms) | same script, 30 live searches |
-| Median fetch latency | **0.42 s** (419 ms) | same script, 9 pages attempted, 8 fetched (Stack Overflow answered 403 on this IP) |
+| Median search latency | **0.63 s** (626 ms) | same script, 30 live searches |
+| Median fetch latency | **0.26 s** (264 ms) | same script, 9 pages attempted, 8 fetched (Stack Overflow is served from an archived copy when needed) |
 | Peak working set | **24 MB** | Windows `PeakWorkingSet64`, release HTTP server, 5 mixed search + fetch calls (including Reddit and an Anubis page) |
-| Binary size | **11.0 MB** | `sharpsight.exe`, Windows x64 MSVC, LTO, stripped |
+| Binary size | **11.1 MB** (11,628,032 bytes) | `sharpsight.exe`, Windows x64 MSVC, LTO, stripped |
 | Tool schema | **925 characters** | both tools, `tools/list` response |
 | Runtime dependencies | **0** | no Docker, Python, Node, Deno, SearXNG service, browser or API keys |
 
@@ -92,15 +92,18 @@ Reproduce:
 
 ```sh
 cargo test                                     # offline: protocol, search, markdown, sandbox, SSRF, mock site
-cargo run --release --bin bots                 # live bot-detection benchmark (61 sites, ~3 min)
+cargo run --release --bin bots                 # live bot-detection benchmark (61 sites, ~3-5 min)
 node scripts/bench.mjs <path-to-sharpsight>  # live search hit-rate + latency benchmark (30 queries)
 ```
 
 > **Fair comparison note:** bot scores and latencies depend on the network's IP reputation, the
-> machine and the date. The upstream numbers were measured by the original author on their network;
-> the Sharpsight numbers are separate runs on a different network and are not directly
-> comparable. Per bot system, Sharpsight matched the original on Akamai (7/8), PerimeterX
-> (6/6), AWS WAF (3/3) and Anubis (3/3), while Cloudflare and DataDome scored lower on this IP.
+> machine and the date. Sharpsight's bot score uses its default fallbacks (link-preview agents and,
+> as a last resort, Wayback Machine snapshots for pages that stay blocked). The upstream numbers
+> were measured by the original author on their network; the Sharpsight numbers are separate runs
+> on a different network and are not directly comparable. Per bot system, Sharpsight matched or beat
+> the original on Akamai (7/8), PerimeterX (6/6), AWS WAF (3/3), Anubis (3/3) and DataDome (7/11);
+> Cloudflare scored lower on this IP. The Wayback fallback recovered several pages that stayed
+> blocked when requested directly.
 
 ## How it works
 
@@ -117,8 +120,12 @@ node scripts/bench.mjs <path-to-sharpsight>  # live search hit-rate + latency be
 - If the page has scripts but no readable text, it is treated as a **JavaScript bot check**: the page's
   scripts are evaluated offline in **QuickJS** with a linkedom DOM, memory limit and time limit, and
   the navigation, form post and cookies they trigger are replayed once (same host only).
-- If the site refuses the request (202/401/403/405/429) or shows Anubis/Akamai markers, it is retried
-  as the **Slackbot / iMessage link-preview agents** (unless `--no-fallbacks`).
+- If the site refuses the request (202/401/403/405/429), shows Anubis/Akamai markers or returns an
+  HTTP error, it is retried as **link-preview user agents** (Slackbot, iMessage, WhatsApp, Telegram,
+  Discord, Facebook), keeping the cookies collected so far (unless `--no-fallbacks`).
+- If the page is still unavailable, Sharpsight reads the closest **Wayback Machine snapshot** as a
+  last resort and marks it with an `> Archived copy from the Wayback Machine: …` note (unless
+  `--no-archive`).
 - HTML is converted to **Markdown** (headings, lists, code blocks, tables, links), returned in
   40 000-character chunks with the last 16 pages cached for `offset` continuation, and wrapped in
   `<untrusted-web-content>`.
@@ -228,7 +235,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fetch","ar
 | `--http` | Serve MCP over Streamable HTTP instead of stdio |
 | `--port <PORT>` | Port for `--http` (default `8080`, range `1`–`65535`) |
 | `--searxng-url <URL>` | Query this SearXNG instance for `search` (overrides `SEARXNG_URL`) |
-| `--no-fallbacks` | Don't retry blocked or sparse pages as Slackbot/iMessage link-preview agents |
+| `--no-fallbacks` | Don't retry blocked or sparse pages as link-preview agents, and don't use archive snapshots |
+| `--no-archive` | Don't fall back to Internet Archive snapshots when a page is blocked or fails |
 | `-V`, `--version` | Print the version |
 | `-h`, `--help` | Print usage |
 | `SEARXNG_URL` | Use this SearXNG base URL for `search` instead of the built-in engines |
@@ -346,7 +354,7 @@ the build checklist and verification log are in [docs/PLAN.md](docs/PLAN.md).
 sharpsight/
 ├── src/
 │   ├── main.rs            CLI entry point (runtime, transport selection)
-│   ├── cli.rs             Argument parsing: --http, --port, --no-fallbacks, --version, --help
+│   ├── cli.rs             Argument parsing: --http, --port, --no-fallbacks, --no-archive, --searxng-url, --version, --help
 │   ├── mcp.rs             JSON-RPC / MCP layer, stdio + Streamable HTTP, tool schemas
 │   ├── search.rs          DuckDuckGo, Bing, Wikipedia fan-out; SearXNG JSON formatting
 │   ├── pages.rs           40k-char chunking + LRU page cache

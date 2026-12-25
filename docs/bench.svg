@@ -88,22 +88,22 @@
   <text class="label" x="728" y="126" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.2">SHARPSIGHT · MEASURED IN THIS REPO</text>
   
     <rect class="tile" x="728" y="140" width="200" height="106" rx="12"/>
-    <text class="tval" x="744" y="184" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700">35/61</text>
-    <text class="tacc" x="838" y="184" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="12" font-weight="700">57%</text>
+    <text class="tval" x="744" y="184" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700">38/61</text>
+    <text class="tacc" x="838" y="184" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="12" font-weight="700">62%</text>
     <text class="tcap" x="744" y="208" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600">bot-protected pages fetched</text>
-    <text class="tsub" x="744" y="226" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11">bots · 61 sites · this network</text>
+    <text class="tsub" x="744" y="226" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11">61 sites · fallbacks on</text>
     <rect class="tile" x="940" y="140" width="200" height="106" rx="12"/>
     <text class="tval" x="956" y="184" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700">29/30</text>
     <text class="tacc" x="1050" y="184" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="12" font-weight="700">97%</text>
     <text class="tcap" x="956" y="208" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600">search top-5 hits</text>
     <text class="tsub" x="956" y="226" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11">30 live queries · bench.mjs</text>
     <rect class="tile" x="728" y="258" width="200" height="106" rx="12"/>
-    <text class="tval" x="744" y="302" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700">0.69 s</text>
+    <text class="tval" x="744" y="302" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700">0.63 s</text>
     
     <text class="tcap" x="744" y="326" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600">median search latency</text>
     <text class="tsub" x="744" y="344" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11">30 live searches</text>
     <rect class="tile" x="940" y="258" width="200" height="106" rx="12"/>
-    <text class="tval" x="956" y="302" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700">0.42 s</text>
+    <text class="tval" x="956" y="302" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700">0.26 s</text>
     
     <text class="tcap" x="956" y="326" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600">median fetch latency</text>
     <text class="tsub" x="956" y="344" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11">9 pages attempted · 8 fetched</text>
@@ -128,6 +128,7 @@
     <text class="tcap" x="956" y="562" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600">no runtime dependencies</text>
     <text class="tsub" x="956" y="580" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11">no Docker · Python · Node · browser</text>
 
-  <text class="foot" x="40" y="668" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Sharpsight: Windows x64 release binary, 2026-12-25, measured on this network with <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">bots</tspan> and <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">scripts/bench.mjs</tspan>. Bot score ranged 33–35 of 61 across two runs (54–57%); latencies and memory are single-run samples.</text>
-  <text class="foot" x="40" y="688" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Not directly comparable across networks, machines or dates. Reproduce: <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">cargo run --release --bin bots</tspan> · <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">node scripts/bench.mjs &lt;binary&gt;</tspan></text>
+  <text class="foot" x="40" y="664" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Sharpsight: Windows x64 release binary, 2026-12-25, this network, <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">bots</tspan> + <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">scripts/bench.mjs</tspan>. Latest bot score 38/61 (62%), ranged 33-38/61 across runs.</text>
+  <text class="foot" x="40" y="682" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Bot score includes link-preview agents and Wayback fallback for blocked pages; latencies and memory are single-run samples.</text>
+  <text class="foot" x="40" y="700" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Not directly comparable across networks, machines or dates. Reproduce: <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">cargo run --release --bin bots</tspan> · <tspan font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">node scripts/bench.mjs &lt;binary&gt;</tspan></text>
 </svg>
