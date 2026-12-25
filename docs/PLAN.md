@@ -63,3 +63,26 @@ Every task below is done and verified unless marked. See the end for the verific
 - Rust 1.100.1 MSVC, Visual Studio 2022 Build Tools
 - CMake (pip `cmake`), libclang (pip `libclang`), NASM 2.16.03, Perl (Git for Windows)
 - `wreq` 0.16.5 uses `btls-sys` 0.5.6 (BoringSSL, CMake + NASM, bindgen + libclang) — only needed when compiling from source
+
+## Open-source readiness pass (2026-12-25, later)
+
+- [x] Rewrite README as a contributor-friendly landing page (badges, TOC, measured benchmarks, install paths, tools, security, building, contributing, project layout, credits)
+- [x] Brand images: `docs/banner.svg`, `docs/how-it-works.svg`, `docs/bench.svg`, `docs/bench-stacked.svg`, `docs/social-card.svg` + rendered `docs/social-card.png` (1280×640)
+- [x] Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `CHANGELOG.md`, `Makefile`
+- [x] GitHub templates: issue forms (`bug_report.yml`, `feature_request.yml`, `config.yml`) and `PULL_REQUEST_TEMPLATE.md`
+- [x] Live benchmark script `scripts/bench.mjs` (search top-5 hit rate, search/fetch latency)
+- [x] DNS robustness: system resolver retried, then DNS-over-HTTPS fallback at 1.1.1.1 / 8.8.8.8 (fixed IPs, no system DNS needed), whole resolution bounded by the fetch deadline
+- [x] Re-verified: `cargo test` 44 + 11 pass; `check-mcp.ps1` 6/6 passed 5 runs in a row; HTTP test 8/8; SVG files well-formed and visually inspected
+
+### New measurements (this machine, 2026-12-25)
+
+| Check | Result |
+|---|---|
+| `bots` benchmark (debug build) | 35/61 (57%) |
+| `bots` benchmark (release build) | 33/61 (54%) |
+| `node scripts/bench.mjs` search top-5 hits | 29/30 (97%) of 30 live queries |
+| Median search latency | 685 ms |
+| Median fetch latency | 419 ms (8 of 9 pages fetched; Stack Overflow 403) |
+| Peak working set (release HTTP server, 5 mixed calls) | 24 MB |
+| Tool schema size | 925 characters |
+| Release binary | 11.0 MB (11,564,032 bytes) |

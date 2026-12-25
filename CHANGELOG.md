@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to sharp-search-rs are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-25
+
+First public release: a single-binary Rust MCP server for web search and page fetching.
+
+### Added
+
+- MCP server exposing `search` and `fetch` over **stdio** and **Streamable HTTP** (`--http`, `/mcp` on `:8080`),
+  with hand-written JSON-RPC handling that matches the original sharp-search wire behaviour.
+- `search`: concurrent fan-out to **DuckDuckGo** (HTML, with lite fallback), **Bing** (decodes redirect
+  links) and **Wikipedia**, round-robin merge and URL dedupe. Optional `SEARXNG_URL` uses a SearXNG
+  instance and formats answers, infoboxes, results and failed engines like the original.
+- `fetch`: SSRF guard (public IPs only, redirect hops re-checked, connection pinned to the checked IP),
+  system DNS with retry and a DNS-over-HTTPS fallback, **wreq Safari** TLS/HTTP2 emulation, 2 MB body
+  cap, 30 s whole-fetch deadline, charset decoding.
+- JavaScript bot-check solving in an embedded **QuickJS + linkedom** sandbox with memory and time limits;
+  runs page scripts offline and replays the resulting navigation, form post and cookies once.
+- Slackbot / iMessage link-preview fallbacks for refused or bot-marked pages, and sparse-page retries
+  (`--no-fallbacks` disables both).
+- HTML to Markdown renderer (headings, lists, code blocks, single-line tables, links, hidden/nav removal,
+  `<main>`/`<article>` selection) and 40 000-character chunked output with an LRU cache of 16 pages.
+- All web content is wrapped in `<untrusted-web-content>` with delimiter escaping.
+- Live bot-detection benchmark (`cargo run --release --bin bots`) and live search/fetch benchmark
+  (`scripts/bench.mjs`).
+- Offline test suite (`cargo test`): 44 unit + 11 integration tests, including a local mock site.
+- Distribution without Docker: 5-platform release workflow, npm wrapper `sharp-search` with
+  per-platform `@sharp-search/<os>-<arch>` packages, `install.ps1` / `install.sh`, optional Dockerfile.
+- Project docs and images: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG,
+  docs/DESIGN.md, docs/PLAN.md, banner, how-it-works diagram, benchmark chart (desktop + stacked)
+  and social card (SVG + PNG).
+
+### Measured on this machine (Windows x64 release, 2026-12-25)
+
+- Bot-protected pages fetched: 35/61 (57%) debug run, 33/61 (54%) release run (network/IP dependent).
+- Search top-5 hits: 29/30 (97%); median search latency 0.69 s; median fetch latency 0.42 s.
+- Peak working set 24 MB; release binary 11.0 MB; 925 characters of tool schema.

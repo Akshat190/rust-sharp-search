@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 812" width="1200" height="812" role="img" aria-label="How sharp-search-rs works: an MCP client calls search and fetch on one Rust binary; search fans out to DuckDuckGo, Bing and Wikipedia; fetch goes through an SSRF guard, Safari TLS fingerprint, a QuickJS bot-check sandbox, link-preview fallbacks and an HTML-to-Markdown converter.">
+  <title>How sharp-search-rs works</title>
+  <desc>One Rust binary. No Docker, no browser, no API keys.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .panel { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.4; }
+    .container { fill: none; stroke: #afb8c1; stroke-width: 1.6; stroke-dasharray: 7 6; }
+    .agent { fill: #1f2328; }
+    .step { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.2; }
+    .net { fill: #1f2328; }
+    .title { fill: #1f2328; }
+    .sub { fill: #59636e; }
+    .muted { fill: #59636e; }
+    .label { fill: #59636e; }
+    .stept { fill: #1f2328; }
+    .hint { fill: #6e7781; }
+    .tool { fill: #1f2328; }
+    .toolbadge { fill: #ddf4ff; }
+    .toolbadget { fill: #0969da; }
+    .num { fill: #cf222e; }
+    .numt { fill: #ffffff; }
+    .arr { stroke: #8c959f; stroke-width: 2; fill: none; }
+    .arrhead { fill: #8c959f; }
+    .agentt { fill: #ffffff; }
+    .agentm { fill: #c9d1d9; }
+    .nett { fill: #ffffff; }
+    .netm { fill: #c9d1d9; }
+    .neta { fill: #ff8182; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .panel { fill: #161b22; stroke: #30363d; }
+      .container { stroke: #3d444d; }
+      .agent { fill: #e6edf3; }
+      .step { fill: #0d1117; stroke: #30363d; }
+      .net { fill: #21262d; }
+      .title { fill: #e6edf3; }
+      .sub { fill: #9198a1; }
+      .muted { fill: #9198a1; }
+      .label { fill: #9198a1; }
+      .stept { fill: #e6edf3; }
+      .hint { fill: #8b949e; }
+      .tool { fill: #e6edf3; }
+      .toolbadge { fill: #12243b; }
+      .toolbadget { fill: #58a6ff; }
+      .num { fill: #f85149; }
+      .arr { stroke: #656c76; }
+      .arrhead { fill: #656c76; }
+      .agentt { fill: #0d1117; }
+      .agentm { fill: #30363d; }
+      .nett { fill: #e6edf3; }
+      .netm { fill: #9198a1; }
+      .neta { fill: #ffa198; }
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1200" height="812"/>
+
+  <!-- heading -->
+  <text class="title" x="60" y="44" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700">How sharp-search-rs works</text>
+  <text class="sub" x="60" y="68" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14">One Rust binary. No Docker, no Python, no browser, no API keys.</text>
+
+  <!-- AI agent -->
+  <rect class="agent" x="390" y="88" width="420" height="58" rx="14"/>
+  <text class="agentt" x="600" y="113" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">AI AGENT · MCP client</text>
+  <text class="agentm" x="600" y="133" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Claude Code · Codex · Cursor · Claude Desktop · any MCP client</text>
+  <line class="arr" x1="600" y1="146" x2="600" y2="173"/><path class="arrhead" d="M594.5 171 L600 180 L605.5 171 Z"/>
+  <text class="label" x="616" y="168" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11.5">MCP · stdio (JSON-RPC) or Streamable HTTP · :8080/mcp</text>
+
+  <!-- binary container -->
+  <rect class="container" x="44" y="180" width="1112" height="452" rx="20"/>
+  <text class="label" x="68" y="204" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="1.3">DOCKER-FREE · SINGLE BINARY · 11 MB</text>
+
+  <!-- search tool -->
+  <rect class="panel" x="72" y="218" width="340" height="330" rx="14"/>
+  <text class="tool" x="92" y="250" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="18" font-weight="700">search</text>
+  <rect class="toolbadge" x="160" y="233" width="72" height="22" rx="11"/>
+  <text class="toolbadget" x="196" y="248.5" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11" font-weight="700">MCP tool</text>
+  
+      <rect class="step" x="102" y="268" width="286" height="36" rx="9"/>
+      <text class="stept" x="118" y="291" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600">DuckDuckGo · html + lite</text>
+  
+      <rect class="step" x="102" y="310" width="286" height="36" rx="9"/>
+      <text class="stept" x="118" y="333" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600">Bing</text>
+  
+      <rect class="step" x="102" y="352" width="286" height="36" rx="9"/>
+      <text class="stept" x="118" y="375" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600">Wikipedia API</text>
+  
+      <rect class="step" x="102" y="394" width="286" height="36" rx="9"/>
+      <text class="stept" x="118" y="417" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600">SearXNG · optional (SEARXNG_URL)</text>
+  <text class="muted" x="92" y="462" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5">concurrent fan-out → merge → dedupe</text>
+  <text class="muted" x="92" y="484" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5">top N results with title, URL, snippet</text>
+  <text class="hint" x="92" y="512" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11.5">→ &lt;untrusted-web-content&gt; … &lt;/…&gt;</text>
+
+  <!-- fetch tool -->
+  <rect class="panel" x="428" y="218" width="676" height="406" rx="14"/>
+  <text class="tool" x="448" y="250" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="18" font-weight="700">fetch</text>
+  <rect class="toolbadge" x="508" y="233" width="72" height="22" rx="11"/>
+  <text class="toolbadget" x="544" y="248.5" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11" font-weight="700">MCP tool</text>
+  
+      <rect class="step" x="440" y="266" width="650" height="44" rx="10"/>
+      <circle class="num" cx="466" cy="288" r="12"/>
+      <text class="numt" x="466" y="292.5" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="13" font-weight="700">1</text>
+      <text class="stept" x="490" y="293" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.2" font-weight="600">SSRF guard: resolve → public IP only → pin the connection</text>
+      <text class="hint" x="1076" y="292.5" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">every redirect ≤ 5 re-checked</text>
+  <line class="arr" x1="765" y1="310" x2="765" y2="317"/><path class="arrhead" d="M759.5 315 L765 324 L770.5 315 Z"/>
+  
+      <rect class="step" x="440" y="324" width="650" height="44" rx="10"/>
+      <circle class="num" cx="466" cy="346" r="12"/>
+      <text class="numt" x="466" y="350.5" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="13" font-weight="700">2</text>
+      <text class="stept" x="490" y="351" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.2" font-weight="600">wreq Safari profile: TLS + HTTP/2 fingerprint, 2 MB cap</text>
+      <text class="hint" x="1076" y="350.5" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">30 s whole-fetch deadline</text>
+  <line class="arr" x1="765" y1="368" x2="765" y2="375"/><path class="arrhead" d="M759.5 373 L765 382 L770.5 373 Z"/>
+  
+      <rect class="step" x="440" y="382" width="650" height="44" rx="10"/>
+      <circle class="num" cx="466" cy="404" r="12"/>
+      <text class="numt" x="466" y="408.5" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="13" font-weight="700">3</text>
+      <text class="stept" x="490" y="409" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.2" font-weight="600">scripts, no text? QuickJS + linkedom sandbox replays navigation &amp; cookies</text>
+      
+  
+      <rect class="step" x="440" y="438" width="650" height="44" rx="10"/>
+      <circle class="num" cx="466" cy="460" r="12"/>
+      <text class="numt" x="466" y="464.5" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="13" font-weight="700">4</text>
+      <text class="stept" x="490" y="465" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.2" font-weight="600">blocked or bot marker? retry as link-preview agents</text>
+      <text class="hint" x="1076" y="464.5" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Slackbot · iMessage</text>
+  <line class="arr" x1="765" y1="482" x2="765" y2="489"/><path class="arrhead" d="M759.5 487 L765 496 L770.5 487 Z"/>
+  
+      <rect class="step" x="440" y="496" width="650" height="44" rx="10"/>
+      <circle class="num" cx="466" cy="518" r="12"/>
+      <text class="numt" x="466" y="522.5" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="13" font-weight="700">5</text>
+      <text class="stept" x="490" y="523" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.2" font-weight="600">html5ever DOM → Markdown → 40k chunks (LRU 16)</text>
+      <text class="hint" x="1076" y="522.5" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">links, tables, code, headings</text>
+  <text class="hint" x="456" y="572" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11.5">output: clean Markdown text in 40 000-character chunks, cached for continuation</text>
+
+  <!-- arrows to internet -->
+  <line class="arr" x1="242" y1="548" x2="242" y2="649"/><path class="arrhead" d="M236.5 647 L242 656 L247.5 647 Z"/>
+  <text class="label" x="256" y="600" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12">queries</text>
+  <line class="arr" x1="766" y1="624" x2="766" y2="649"/><path class="arrhead" d="M760.5 647 L766 656 L771.5 647 Z"/>
+  <text class="label" x="780" y="648" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12">HTTP requests, sent like a Safari browser</text>
+
+  <!-- internet -->
+  <rect class="net" x="72" y="656" width="1032" height="74" rx="14"/>
+  <text class="neta" x="96" y="684" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.4">INTERNET</text>
+  <text class="nett" x="96" y="709" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="600">Websites · DuckDuckGo · Bing · Wikipedia · optional SearXNG</text>
+  <text class="netm" x="1080" y="700" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12">public IPs only</text>
+  <text class="netm" x="1080" y="716" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12">cookies and form posts replayed</text>
+
+  <text class="hint" x="600" y="766" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12.5">No Docker · no Python · no SearXNG service · no Node/Deno runtime · no headless browser</text>
+  <text class="hint" x="600" y="788" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">sharp-search-rs · MIT · github.com/akshatchoksi8/sharp-search-rs</text>
+</svg>

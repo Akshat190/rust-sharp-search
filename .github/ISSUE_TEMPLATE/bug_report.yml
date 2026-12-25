@@ -1,0 +1,65 @@
+name: Bug report
+description: Something is broken, or a page fails to fetch / search is empty.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please do **not** include API keys, private data or security vulnerabilities here (see SECURITY.md for those).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: "I called the fetch tool with https://example.com and got ..."
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Tool output / logs
+      description: Paste the MCP response or error message. If it is a bot-check problem, re-run with SHARP_SEARCH_DEBUG=1 and paste the stderr lines too.
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: url
+    attributes:
+      label: URL or query (if applicable)
+      placeholder: https://example.com/page
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: sharp-search-rs version / commit
+      placeholder: "0.1.0 (output of `sharp-search --version`)"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Prebuilt release binary
+        - cargo install / cargo run
+        - npm / npx
+        - Docker
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Windows 11 x64 / macOS 15 arm64 / Ubuntu 24.04 · MCP client (Claude Code, Codex, Cursor, ...)"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, network details, or ideas for a fix.
+    validations:
+      required: false

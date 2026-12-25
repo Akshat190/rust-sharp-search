@@ -1,27 +1,139 @@
-# sharp-search-rs
+<p align="center"><img src="docs/banner.svg" alt="sharp-search-rs. Passes bot checks. One binary. No browser. No Docker." width="100%"></p>
 
-**Web search and page fetching for AI agents over MCP — one binary, no Docker, no browser, no API keys.**
+<p align="center">
+  <a href="https://github.com/akshatchoksi8/sharp-search-rs/actions/workflows/ci.yml"><img src="https://github.com/akshatchoksi8/sharp-search-rs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="Cargo.toml"><img src="https://img.shields.io/badge/rust-1.100%2B-orange.svg" alt="Rust 1.100+"></a>
+  <a href="https://www.npmjs.com/package/sharp-search"><img src="https://img.shields.io/npm/v/sharp-search.svg" alt="npm"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome"></a>
+</p>
 
-A Rust reimplementation of [Belluxx/sharp-search](https://github.com/Belluxx/sharp-search) as a single
-self-contained executable. It exposes the same two read-only tools to any MCP client (Claude Code,
-Codex, Cursor, Claude Desktop, ...):
+**sharp-search-rs** is a single Rust binary that gives any AI agent two tools over
+[Model Context Protocol](https://modelcontextprotocol.io): **search the web** and **fetch any page as
+clean Markdown** — including pages that block bots. No Docker, no headless browser, no Python, no
+Node.js/Deno, no API keys. Just one ~11 MB executable.
 
-| Tool | What it does |
+> A Rust reimplementation of [Belluxx/sharp-search](https://github.com/Belluxx/sharp-search), with a
+> built-in search fan-out, an embedded QuickJS bot-check sandbox and zero-config installs.
+
+<p align="center"><a href="#install">Install</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#how-it-works">How it works</a> · <a href="#contributing">Contributing</a></p>
+
+## Contents
+
+- [Why sharp-search-rs](#why-sharp-search-rs)
+- [Benchmarks](#benchmarks)
+- [How it works](#how-it-works)
+- [Install](#install)
+- [Connect your MCP client](#connect-your-mcp-client)
+- [Tools and configuration](#tools-and-configuration)
+- [Security](#security)
+- [Building from source](#building-from-source)
+- [Contributing](#contributing)
+- [Project layout](#project-layout)
+- [Credits and license](#credits-and-license)
+
+## Why sharp-search-rs
+
+| | |
 |---|---|
-| `search` | Web search across DuckDuckGo, Bing and Wikipedia at once (or your own SearXNG via `SEARXNG_URL`). Returns title, URL and snippet per result. |
-| `fetch` | Fetches a page as clean Markdown. Reads pages that block bots: Safari TLS/HTTP2 fingerprint, JavaScript bot-check solving in an embedded sandbox, Slack/iMessage link-preview fallbacks. Long pages arrive in 40 000-character chunks. |
+| **Bot-check pages actually load** | Safari TLS/HTTP2 fingerprint, JavaScript checks solved in an embedded QuickJS sandbox, and Slack/iMessage link-preview fallbacks. |
+| **One binary, zero runtime** | 11 MB, starts in milliseconds. No Docker image, no Python venv, no SearXNG service, no Node or Deno process, no browser to install. |
+| **Search that just works** | Queries DuckDuckGo, Bing and Wikipedia concurrently, merges and dedupes results. Point `SEARXNG_URL` at your own SearXNG to use that instead. |
+| **Built for agents** | Long pages come back in 40 000-character chunks with an `offset` to continue; everything from the web is wrapped in `<untrusted-web-content>` so page text cannot spoof tool output. |
+| **Safe by default** | Fetches only reach public IPs (checked on every redirect), the connection is pinned to the checked IP, bodies are capped at 2 MB and fetches at 30 s, and bot-check scripts run with no host filesystem, network or process access. |
+| **Tiny tool schema** | Both tool definitions together are 925 characters, leaving more context for real work. |
+| **MIT, contributions welcome** | Small, readable codebase with an offline test suite and a live benchmark. See [Contributing](#contributing). |
 
-Why it is different: no headless browser (~235 MB in the original), no Python, no SearXNG service, no
-Node.js or Deno runtime, no Docker. Everything is compiled into one ~30 MB executable.
+## Benchmarks
+
+<picture>
+  <source media="(max-width: 767px)" srcset="docs/bench-stacked.svg">
+  <img src="docs/bench.svg" width="100%" alt="Benchmarks: upstream comparison chart (Exa 69%, sharp-search 66%, Scrapling stealth 48%, mcp-searxng 38%, Scrapling HTTP 33%, wigolo 31%, DuckDuckGo MCP 23%, Fetch MCP 16%, open-webSearch 13%, Claude Code 13%, Playwright MCP 9% of 64 bot-protected pages) and sharp-search-rs measurements: 35/61 bot-protected pages (57%), 29/30 search top-5 hits (97%), 0.69 s median search, 0.42 s median fetch, 24 MB peak working set, 11 MB binary, 925 characters of tool schema, 0 runtime dependencies.">
+</picture>
+
+**Upstream comparison** (published in the [Belluxx/sharp-search README](https://github.com/Belluxx/sharp-search);
+64 pages behind 11 bot-detection systems, higher is better):
+
+| Server | Bot-protected pages fetched | Median fetch | Median search | Peak memory | Tool definitions |
+|---|---:|---:|---:|---:|---:|
+| Exa <sub>hosted</sub> | 44/64 (69%) | 0.52 s | 0.70 s | – | 2,430 chars |
+| **sharp-search** <sub>original</sub> | **42/64 (66%)** | **0.95 s** | **0.92 s** | **235 MB** | **974 chars** |
+| Scrapling stealth <sub>browser</sub> | 31/64 (48%) | 6.68 s | – | 1,226 MB | 49,861 chars |
+| mcp-searxng <sub>browser</sub> | 24/64 (38%) | 2.42 s | 0.42 s | 1,243 MB | 7,602 chars |
+| Scrapling HTTP | 21/64 (33%) | 0.34 s | – | 240 MB | 49,861 chars |
+| wigolo <sub>browser</sub> | 20/64 (31%) | 3.67 s | 2.82 s | 2,682 MB | 36,043 chars |
+| DuckDuckGo MCP | 15/64 (23%) | 0.22 s | 1.10 s | 94 MB | 3,161 chars |
+| Fetch MCP | 10/64 (16%) | 0.48 s | – | 94 MB | 1,161 chars |
+| open-webSearch | 8/64 (13%) | 0.45 s | 1.95 s | 176 MB | 2,792 chars |
+| Claude Code <sub>built-in</sub> | 8/64 (13%) | 2.18 s | 5.49 s | – | 2,024 chars |
+| Playwright MCP <sub>browser</sub> | 6/64 (9%) | 0.82 s | – | 773 MB | 22,260 chars |
+
+**sharp-search-rs, measured in this repo** (Windows x64 release binary, 2026-12-25; reproduce with
+the commands below):
+
+| Metric | Result | How it was measured |
+|---|---|---|
+| Bot-protected pages fetched | **35/61 (57%)** debug run · 33/61 (54%) release run | `cargo run --release --bin bots` — 61 live sites across Cloudflare, Akamai, DataDome, PerimeterX, Kasada, AWS WAF, Imperva, Anubis, Fastly and in-house checks |
+| Search top-5 hits | **29/30 (97%)** | `node scripts/bench.mjs <binary>` — 30 live queries with an expected domain |
+| Median search latency | **0.69 s** (685 ms) | same script, 30 live searches |
+| Median fetch latency | **0.42 s** (419 ms) | same script, 9 pages attempted, 8 fetched (Stack Overflow answered 403 on this IP) |
+| Peak working set | **24 MB** | Windows `PeakWorkingSet64`, release HTTP server, 5 mixed search + fetch calls (including Reddit and an Anubis page) |
+| Binary size | **11.0 MB** | `sharp-search.exe`, Windows x64 MSVC, LTO, stripped |
+| Tool schema | **925 characters** | both tools, `tools/list` response |
+| Runtime dependencies | **0** | no Docker, Python, Node, Deno, SearXNG service, browser or API keys |
+
+Reproduce:
+
+```sh
+cargo test                                     # offline: protocol, search, markdown, sandbox, SSRF, mock site
+cargo run --release --bin bots                 # live bot-detection benchmark (61 sites, ~3 min)
+node scripts/bench.mjs <path-to-sharp-search>  # live search hit-rate + latency benchmark (30 queries)
+```
+
+> **Fair comparison note:** bot scores and latencies depend on the network's IP reputation, the
+> machine and the date. The upstream numbers were measured by the original author on their network;
+> the sharp-search-rs numbers are separate runs on a different network and are not directly
+> comparable. Per bot system, sharp-search-rs matched the original on Akamai (7/8), PerimeterX
+> (6/6), AWS WAF (3/3) and Anubis (3/3), while Cloudflare and DataDome scored lower on this IP.
+
+## How it works
+
+<img src="docs/how-it-works.svg" width="100%" alt="Architecture of sharp-search-rs: an MCP client calls search and fetch on one Rust binary. search fans out to DuckDuckGo, Bing and Wikipedia and merges results. fetch goes through an SSRF guard, the wreq Safari profile, a QuickJS + linkedom sandbox that solves JavaScript bot checks offline, link-preview agent fallbacks, and an html5ever HTML-to-Markdown converter; output is chunked Markdown wrapped in untrusted-web-content.">
+
+- **`search`** asks DuckDuckGo (HTML, with a lite fallback), Bing and Wikipedia at the same time,
+  merges the results round-robin and removes duplicates. Set `SEARXNG_URL` to query a SearXNG
+  instance instead. `!!` shortcuts are rejected.
+- **`fetch`** resolves the host (system DNS, with a DNS-over-HTTPS fallback at fixed IPs if the
+  system resolver fails), refuses anything that is not a public IP, pins the connection to the
+  checked address and follows redirects manually, checking every hop. It downloads with the
+  `wreq` Safari profile.
+- If the page has scripts but no readable text, it is treated as a **JavaScript bot check**: the page's
+  scripts are evaluated offline in **QuickJS** with a linkedom DOM, memory limit and time limit, and
+  the navigation, form post and cookies they trigger are replayed once (same host only).
+- If the site refuses the request (202/401/403/405/429) or shows Anubis/Akamai markers, it is retried
+  as the **Slackbot / iMessage link-preview agents** (unless `--no-fallbacks`).
+- HTML is converted to **Markdown** (headings, lists, code blocks, tables, links), returned in
+  40 000-character chunks with the last 16 pages cached for `offset` continuation, and wrapped in
+  `<untrusted-web-content>`.
+- The MCP layer speaks **stdio** (newline-delimited JSON-RPC 2.0) and, with `--http`,
+  **Streamable HTTP** at `:8080/mcp`.
 
 ## Install
 
-### 1. Prebuilt binary (recommended)
+### Prebuilt binary (recommended)
 
-Grab the archive for your platform from [Releases](https://github.com/akshatchoksi8/sharp-search-rs/releases) and put
-`sharp-search` (`sharp-search.exe` on Windows) somewhere on your `PATH`.
+Download the binary for your platform from [Releases](https://github.com/akshatchoksi8/sharp-search-rs/releases)
+and put it on your `PATH`:
 
-Or with the install script:
+| Platform | Asset |
+|---|---|
+| Windows x64 | `sharp-search-x86_64-pc-windows-msvc.exe` |
+| Linux x64 | `sharp-search-x86_64-unknown-linux-gnu` |
+| Linux arm64 | `sharp-search-aarch64-unknown-linux-gnu` |
+| macOS x64 | `sharp-search-x86_64-apple-darwin` |
+| macOS arm64 | `sharp-search-aarch64-apple-darwin` |
+
+Or use the install script:
 
 ```powershell
 # Windows (PowerShell)
@@ -33,45 +145,48 @@ irm https://raw.githubusercontent.com/akshatchoksi8/sharp-search-rs/main/scripts
 curl -LsSf https://raw.githubusercontent.com/akshatchoksi8/sharp-search-rs/main/scripts/install.sh | sh
 ```
 
-### 2. npm / npx (no global install)
+### npm / npx (nothing to install globally)
 
 ```sh
 npx -y sharp-search
 ```
 
-The npm wrapper selects the prebuilt binary for your OS/CPU from its optional dependencies.
+The npm wrapper picks the prebuilt binary for your OS/CPU from optional dependencies, the same
+pattern esbuild uses.
 
-### 3. Cargo (from source)
+### Cargo
 
 ```sh
-cargo install --git https://github.com/akshatchoksi8/sharp-search-rs
+cargo install --git https://github.com/akshatchoksi8/sharp-search-rs --locked
 ```
 
-Building needs Rust 1.100+, CMake and Perl (plus NASM on Windows) for BoringSSL, and libclang for
-bindgen. See [Building from source](#building-from-source).
+Requires Rust 1.100+, CMake, Perl, NASM (Windows) and libclang. See [Building from source](#building-from-source).
 
-### 4. Docker (optional)
+### Docker (optional)
+
+The binary needs no container, but an image is provided for people who want one:
 
 ```sh
-docker run -i --rm --pull=always ghcr.io/belluxx/sharp-search-rs
+docker build -t sharp-search-rs .
+docker run -i --rm sharp-search-rs
 ```
 
-## Register with your MCP client
+## Connect your MCP client
 
-Once `sharp-search` is on your `PATH`:
+**Claude Code**
 
 ```sh
-# Claude Code
 claude mcp add -s user sharp-search -- sharp-search
-
-# Codex
-codex mcp add sharp-search -- sharp-search
-
-# or without installing, via npx
-claude mcp add -s user sharp-search -- npx -y sharp-search
+# or without installing:  claude mcp add -s user sharp-search -- npx -y sharp-search
 ```
 
-Any client that speaks MCP over stdio works:
+**Codex**
+
+```sh
+codex mcp add sharp-search -- sharp-search
+```
+
+**Cursor / VS Code / generic MCP client**
 
 ```json
 {
@@ -81,105 +196,66 @@ Any client that speaks MCP over stdio works:
 }
 ```
 
-Or run it over Streamable HTTP:
+**Streamable HTTP**
 
 ```sh
-sharp-search --http          # http://127.0.0.1:8080/mcp  (listens on 0.0.0.0:8080)
+sharp-search --http     # POST http://127.0.0.1:8080/mcp
 ```
 
-### Flags and environment
+Try it from a terminal:
 
-| Flag / variable | Meaning |
-|---|---|
-| `--http` | Serve MCP over Streamable HTTP on `:8080/mcp` instead of stdio |
-| `--no-fallbacks` | A blocked page isn't retried as Slack/iMessage link-preview agents; no sparse-page retry |
-| `--version`, `--help` | Version / usage |
-| `SEARXNG_URL` | Optional SearXNG base URL to use for `search` instead of the built-in engines |
-
-## How it works
-
-```
-                     AI AGENT (Claude Code / Codex / Cursor / Claude Desktop ...)
-                                         │
-                            MCP over stdio or HTTP :8080/mcp
-                                         │
-                    ┌────────────────────▼─────────────────────┐
-                    │        sharp-search  (single binary)      │
-                    │                                           │
-                    │  search ──► DuckDuckGo, Bing, Wikipedia   │
-                    │             (concurrent fan-out, merge,   │
-                    │              dedupe; or SEARXNG_URL)      │
-                    │                                           │
-                    │  fetch  ──► SSRF guard: resolve → check   │
-                    │             public IP → pin connection    │
-                    │             → wreq Safari profile,        │
-                    │               manual redirects (≤5)       │
-                    │             → scripts but no text?        │
-                    │               QuickJS + linkedom sandbox  │
-                    │               (memory + time limits)      │
-                    │               runs page JS offline,       │
-                    │               replays navigation/cookies  │
-                    │             → 202/401/403/405/429 or      │
-                    │               Anubis/Akamai markers?      │
-                    │               retry as Slackbot / iMessage│
-                    │             → html5ever DOM → Markdown    │
-                    │             → 40k-char chunks, LRU 16     │
-                    │             → <untrusted-web-content>     │
-                    └───────────────────────────────────────────┘
-                                         │
-                                     INTERNET
+```sh
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fetch","arguments":{"url":"https://example.com/"}}}' | sharp-search
 ```
 
-- **Security**: fetch only connects to globally routable IPs (checked after every redirect), pins the
-  connection to the checked IP, caps bodies at 2 MB and whole fetches at 30 s. Bot-check scripts run
-  in QuickJS with no host filesystem, network or process bindings, a memory limit and a real-time
-  interrupt limit. Fetched text is escaped so it cannot close the `<untrusted-web-content>` wrapper.
-- **Search**: `!!` bang shortcuts are rejected. Optional SearXNG answers are parsed the same way as
-  the original (answers, infoboxes, results, failed engines).
-- **Parity**: the MCP wire behaviour, output format, chunking, caching and error messages follow
-  `server.py` / `fetch.py` from the original project.
+## Tools and configuration
 
-### Differences from the original
-
-| Original | sharp-search-rs |
-|---|---|
-| Python + `curl_cffi` + `lxml` | Rust + `wreq` (BoringSSL, Safari profiles) + `html5ever`/`scraper` |
-| SearXNG container / Python service | Built-in DuckDuckGo + Bing + Wikipedia fan-out (SearXNG optional) |
-| `challenge.mjs` compiled with Deno + happy-dom | `assets/challenge.bundle.js` (linkedom + harness) in embedded QuickJS (`rquickjs`) |
-| Docker image with several runtimes | One native binary |
-| React streaming-SSR placeholder moves | Not ported (known limitation) |
-
-## Benchmarks
-
-Live bot-detection benchmark: `cargo run --release --bin bots` fetches 61 pages behind Cloudflare,
-Akamai, DataDome, PerimeterX, Kasada, AWS WAF, Imperva, Anubis, Fastly and in-house checks, and
-counts a page as passed when its text contains a phrase from the page's own content. **Sites also
-judge the client's IP address, so scores differ between networks and runs.**
-
-| Run | Score | Per system |
+| Tool | Arguments | Returns |
 |---|---|---|
-| sharp-search (original, author's network) | 42/64 (66%) | reference |
-| sharp-search-rs, debug build (this machine) | **35/61 (57%)** | Cloudflare 6/16, Akamai 7/8, DataDome 4/11, PerimeterX 6/6, Kasada 1/3, AWS WAF 3/3, Imperva 0/2, Anubis 3/3, Fastly 0/1, in-house 5/8 |
-| sharp-search-rs, release build (this machine, second run) | **33/61 (54%)** | Cloudflare 4/16, Akamai 7/8, DataDome 4/11, PerimeterX 6/6, Kasada 1/3, AWS WAF 3/3, Imperva 0/2, Anubis 3/3, Fastly 0/1, in-house 5/8 |
+| `search` | `query` (string, required), `limit` (number, default 8, max 20) | Numbered results (title, URL, snippet) merged from the enabled engines, in `<untrusted-web-content>` |
+| `fetch` | `url` (http/https string, required), `offset` (number, default 0) | Page header, Markdown text, and a `[Characters X-Y of N. Use offset=Y to continue]` footer for long pages |
 
-Release binary size: **11.0 MB** (Windows x64 MSVC, LTO, stripped). The upstream comparison table
-(peak memory 235 MB, 974 tool-definition characters) is in the [original project](https://github.com/Belluxx/sharp-search).
+| Flag / environment variable | Meaning |
+|---|---|
+| `--http` | Serve MCP over Streamable HTTP on `0.0.0.0:8080/mcp` instead of stdio |
+| `--no-fallbacks` | Don't retry blocked or sparse pages as Slackbot/iMessage link-preview agents |
+| `--version`, `--help` | Version / usage |
+| `SEARXNG_URL` | Use this SearXNG base URL for `search` instead of the built-in engines |
+| `SHARP_SEARCH_DEBUG` | Print bot-check sandbox diagnostics to stderr |
+
+Errors are returned as normal MCP tool results with `isError: true` — for example
+`The query is empty`, `"!!" shortcuts are not supported. Remove "!!" from the query`,
+`<host> is not a public address` or `could not load the page: HTTP 403`.
+
+## Security
+
+- Only `http://` and `https://` URLs are fetched, and only globally routable IPs are accepted
+  (IPv4-mapped IPv6 and NAT64 addresses are checked by their IPv4 address). Every redirect target is
+  resolved and checked; the HTTP connection is pinned to the checked IP.
+- 2 MB body cap, 30 s whole-fetch deadline, text content types only.
+- Bot-check scripts run in QuickJS with **no host filesystem, network or process bindings**, a memory
+  limit (default 192 MB) and a real-time interrupt limit (default 10 s). The navigation they report
+  is replayed by Rust only to the same host, once.
+- Fetched and searched text is escaped so it cannot close the `<untrusted-web-content>` delimiter.
+- The HTTP transport rejects non-localhost `Origin` headers and only answers `POST /mcp`.
 
 ## Building from source
 
 Prerequisites:
 
 - Rust 1.100+ (edition 2024)
-- CMake 3.22+, Perl, NASM (needed by BoringSSL inside `btls-sys`) and libclang (needed by bindgen)
-- On Windows: Visual Studio 2022 C++ build tools
+- CMake 3.22+, Perl, NASM (for BoringSSL via `btls-sys`) and libclang (for bindgen)
+- Windows: Visual Studio 2022 C++ build tools
+- Linux: `sudo apt-get install cmake nasm perl clang libclang-dev pkg-config`
 
 ```sh
-cargo build --release
-cargo test                 # offline unit + integration tests (loopback mock site only)
-cargo run --release --bin bots   # live benchmark on pages behind bot detection
+git clone https://github.com/akshatchoksi8/sharp-search-rs
+cd sharp-search-rs
+cargo build --release --bin sharp-search   # first build compiles BoringSSL, ~5–10 min
+cargo test                                 # offline unit + mock-site integration tests
 ```
 
-On Windows with portable tools (what this repo was developed with):
+On Windows with portable tools (how this repo was developed):
 
 ```powershell
 python -m pip install cmake libclang
@@ -189,34 +265,99 @@ $env:LIBCLANG_PATH = "<site-packages>\clang\native"
 cargo build --release
 ```
 
-The embedded challenge bundle is committed at `assets/challenge.bundle.js`. To change the harness
-(`challenge-bundle/harness.js`) rebuild it with Node.js:
+The embedded bot-check sandbox is committed at `assets/challenge.bundle.js`, so building the Rust
+binary needs no Node.js. If you change the harness (`challenge-bundle/harness.js`), rebuild it:
 
 ```sh
 cd challenge-bundle
 npm install
-npm run build
+npm run build      # bundles linkedom + harness into assets/challenge.bundle.js
+node drive-node.mjs   # runs the sample bot checks under Node
 ```
 
-## Testing
+Other useful commands:
 
-- `cargo test` — offline suite: protocol, search formatting, chunking/cache, Markdown rendering,
-  JS sandbox (bot check, memory/time limits, sandbox escape), SSRF address checks, and a local mock
-  website exercising redirects, bot checks, fallbacks and timeouts.
-- `cargo run --release --bin bots` — live fetch of 61 pages behind known bot-detection systems
-  (Cloudflare, Akamai, DataDome, PerimeterX, Kasada, AWS WAF, Imperva, Anubis, Fastly, in-house),
-  printing a score. Sites also judge your IP, so scores differ by network.
-- `scripts/check-mcp.sh` / `.ps1` — end-to-end stdio + HTTP smoke test.
+```sh
+cargo run --release --bin bots                 # live bot-detection benchmark (61 sites)
+node scripts/bench.mjs target/release/sharp-search   # live search + fetch benchmark
+./scripts/check-mcp.sh ./target/release/sharp-search  # stdio + HTTP smoke test (Linux/macOS, needs curl)
+./scripts/check-mcp.ps1 -Exe .\target\release\sharp-search.exe   # stdio smoke test (Windows)
+node scripts/stage-npm.mjs dist                # stage npm packages from release artifacts
+```
 
-## Limitations and notes
+## Contributing
 
-- Direct engine scraping can be blocked on some networks; the search tool then reports which
-  engines failed. Set `SEARXNG_URL` to use your own SearXNG instance.
-- Bot-check bypassing is for personal/research use; respect sites' terms and robots policies.
-- React streaming SSR content hidden in `<template>` placeholders is not reconstructed.
-- The JS sandbox targets common bot-check patterns (forms, `location`, cookies, timers, fetch/XHR).
-  Unusual checks that need full browser rendering or WebCrypto proof-of-work are not solved.
+**All contributions are welcome** — bug reports, search-engine parsers, more bot-check patterns,
+docs, benchmarks, tests, CI and platform fixes. You don't need to ask first for small fixes; for
+larger changes open an issue so we can agree on the approach.
 
-## License
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide. The short version:
 
-MIT. Based on [sharp-search](https://github.com/Belluxx/sharp-search) by Belluxx (MIT).
+1. Fork the repo and create a branch.
+2. `cargo test` must pass (offline; no network needed).
+3. Keep changes focused and add a test where it makes sense.
+4. Open a pull request using the template and describe what you ran.
+
+**Good first contributions:**
+
+- Add a search engine parser (Mojeek, Brave, Startpage …) in `src/search.rs` and tests for its
+  result extraction.
+- Add a Markdown edge case or a real-world HTML fixture in `src/fetch/markdown.rs`.
+- Teach the bot-check harness in `challenge-bundle/harness.js` a new DOM API and add a test in
+  `src/fetch/challenge.rs`.
+- Add a sentence to the README or fix a typo.
+- Report a site that fails to fetch: open a **Bug report** with the URL and the tool output.
+
+**Where to look first**
+
+| Area | Files |
+|---|---|
+| MCP protocol, tools, transports | `src/mcp.rs`, `src/main.rs` |
+| Search engines, merging, SearXNG | `src/search.rs` |
+| Fetch orchestration, fallbacks | `src/fetch/mod.rs` |
+| SSRF guard, HTTP loading, cookies | `src/fetch/net.rs` |
+| HTML → Markdown | `src/fetch/markdown.rs` |
+| Bot-check sandbox (Rust side / JS side) | `src/fetch/challenge.rs`, `challenge-bundle/harness.js` |
+| Chunking, cache, untrusted wrapper | `src/pages.rs`, `src/untrusted.rs` |
+| Tests / benchmarks | `tests/offline.rs`, `src/bin/bots.rs`, `scripts/bench.mjs` |
+
+Design decisions and deviations from the original are documented in [docs/DESIGN.md](docs/DESIGN.md);
+the build checklist and verification log are in [docs/PLAN.md](docs/PLAN.md).
+
+## Project layout
+
+```
+sharp-search-rs/
+├── src/
+│   ├── main.rs            CLI: --http, --no-fallbacks, --version, --help
+│   ├── mcp.rs             JSON-RPC / MCP layer, stdio + Streamable HTTP, tool schemas
+│   ├── search.rs          DuckDuckGo, Bing, Wikipedia fan-out; SearXNG JSON formatting
+│   ├── pages.rs           40k-char chunking + LRU page cache
+│   ├── untrusted.rs       <untrusted-web-content> escaping
+│   ├── fetch/
+│   │   ├── mod.rs         fetch orchestration, fallback agents, bot-check rounds
+│   │   ├── net.rs         SSRF guard, DNS pinning, redirects, cookies, charset
+│   │   ├── markdown.rs    html5ever DOM → Markdown
+│   │   └── challenge.rs   QuickJS sandbox driving the embedded harness
+│   └── bin/bots.rs        live bot-detection benchmark
+├── assets/challenge.bundle.js   linkedom + harness bundle (committed, embedded with include_str!)
+├── challenge-bundle/            JS source for the bundle (Node + esbuild dev only)
+├── tests/offline.rs             local mock website integration tests
+├── npm/                         npm wrapper + per-platform binary packages
+├── scripts/                     install scripts, smoke tests, live benchmark, npm staging
+├── docs/                        banner, how-it-works, benchmark charts, social card, design docs
+├── .github/workflows/           ci.yml (Linux + Windows tests), release.yml (5-platform release)
+├── Cargo.toml / Cargo.lock      Rust crate
+└── Dockerfile                   optional container image
+```
+
+## Credits and license
+
+- Built on the ideas and benchmark methodology of [Belluxx/sharp-search](https://github.com/Belluxx/sharp-search) (MIT).
+- TLS impersonation by [wreq](https://github.com/0x676e67/wreq) / [btls](https://github.com/0x676e67/btls) (BoringSSL).
+- HTML parsing by [html5ever](https://github.com/servo/html5ever) / [scraper](https://github.com/rust-scraper/scraper).
+- Embedded JavaScript via [rquickjs](https://github.com/DelSkayn/rquickjs) (QuickJS-NG) and [linkedom](https://github.com/WebReflection/linkedom).
+- MCP protocol: [Model Context Protocol](https://modelcontextprotocol.io).
+
+[MIT](LICENSE) © sharp-search-rs contributors. If you build something on top of it, a link back is
+appreciated but not required.

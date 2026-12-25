@@ -150,6 +150,57 @@ pub fn resolve_target(base: &str, address: &str) -> Option<String> {
     Some(base.join(address).ok()?.to_string())
 }
 
+fn debug_net(message: impl std::fmt::Display) {
+    if std::env::var_os("SHARP_SEARCH_DEBUG").is_some() {
+        eprintln!("sharp-search net: {message}");
+    }
+}
+
+/// Resolve through DNS-over-HTTPS JSON APIs at fixed IP endpoints. Used only when the system
+/// resolver fails; the answers go through the same public-IP check as any other address.
+async fn resolve_doh(host: &str, port: u16) -> Option<Vec<SocketAddr>> {
+    let query = url::form_urlencoded::byte_serialize(host.as_bytes()).collect::<String>();
+    let endpoints = [
+        format!("https://1.1.1.1/dns-query?name={query}&type=A"),
+        format!("https://8.8.8.8/resolve?name={query}&type=A"),
+    ];
+    for url in endpoints {
+        let Ok(client) = wreq::Client::builder()
+            .emulation(Emulation::Chrome143)
+            .timeout(Duration::from_secs(5))
+            .connect_timeout(Duration::from_secs(4))
+            .no_proxy()
+            .build()
+        else {
+            continue;
+        };
+        let Ok(response) = client.get(&url).header("accept", "application/dns-json").send().await else {
+            continue;
+        };
+        if !response.status().is_success() {
+            continue;
+        }
+        let Ok(text) = response.text().await else { continue };
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
+            continue;
+        };
+        let mut addrs: Vec<SocketAddr> = Vec::new();
+        for answer in value.get("Answer").and_then(|a| a.as_array()).into_iter().flatten() {
+            let kind = answer.get("type").and_then(|t| t.as_u64()).unwrap_or(0);
+            let data = answer.get("data").and_then(|d| d.as_str()).unwrap_or("");
+            if kind == 1 || kind == 28 {
+                if let Ok(ip) = data.parse::<IpAddr>() {
+                    addrs.push(SocketAddr::new(ip, port));
+                }
+            }
+        }
+        if !addrs.is_empty() {
+            return Some(addrs);
+        }
+    }
+    None
+}
+
 struct Pinned {
     /// Host as written in the URL, for pinning and messages.
     host: String,
@@ -182,25 +233,37 @@ async fn resolve_pinned(address: &str, cfg: &FetchConfig) -> Result<Pinned, Fetc
     let addrs: Vec<SocketAddr> = if let Ok(ip) = bare_host.parse::<IpAddr>() {
         vec![SocketAddr::new(ip, port)]
     } else {
-        // Transient resolver hiccups happen on Windows; try once more before giving up.
+        // The system resolver can be slow or flaky (especially on Windows CI); try twice, then
+        // fall back to DNS-over-HTTPS at fixed IP endpoints (no system DNS needed for those).
         let mut resolved: Option<Vec<SocketAddr>> = None;
         for _ in 0..2 {
             match tokio::time::timeout(
-                Duration::from_secs(8),
+                Duration::from_secs(4),
                 tokio::net::lookup_host((bare_host.as_str(), port)),
             )
             .await
             {
                 Ok(Ok(found)) => {
-                    resolved = Some(found.collect());
-                    break;
+                    let found: Vec<SocketAddr> = found.collect();
+                    if !found.is_empty() {
+                        debug_net(format!("resolved {bare_host}:{port} -> {found:?}"));
+                        resolved = Some(found);
+                        break;
+                    }
                 }
-                _ => continue,
+                Ok(Err(error)) => debug_net(format!("lookup {bare_host} failed: {error}")),
+                Err(_) => debug_net(format!("lookup {bare_host} timed out")),
             }
         }
         match resolved {
             Some(found) => found,
-            None => return Err(FetchError::unreadable(format!("could not resolve {bare_host}"))),
+            None => match resolve_doh(&bare_host, port).await {
+                Some(found) => {
+                    debug_net(format!("resolved {bare_host} via DoH -> {found:?}"));
+                    found
+                }
+                None => return Err(FetchError::unreadable(format!("could not resolve {bare_host}"))),
+            },
         }
     };
     // Containers often have no IPv6 route; prefer IPv4 like the original.
@@ -283,7 +346,11 @@ pub(crate) async fn load(
         if remaining.is_zero() {
             return Err(FetchError::unreadable("could not load the page: timed out"));
         }
-        let pinned = resolve_pinned(&address, cfg).await?;
+        let pinned = match tokio::time::timeout(remaining, resolve_pinned(&address, cfg)).await {
+            Ok(Ok(pinned)) => pinned,
+            Ok(Err(error)) => return Err(error),
+            Err(_) => return Err(FetchError::unreadable("could not load the page: timed out")),
+        };
 
         let mut builder = wreq::Client::builder()
             .redirect(wreq::redirect::Policy::none())
