@@ -121,7 +121,7 @@ node scripts/bench.mjs <path-to-sharp-search>  # live search hit-rate + latency 
   40 000-character chunks with the last 16 pages cached for `offset` continuation, and wrapped in
   `<untrusted-web-content>`.
 - The MCP layer speaks **stdio** (newline-delimited JSON-RPC 2.0) and, with `--http`,
-  **Streamable HTTP** at `:8080/mcp`.
+  **Streamable HTTP** on port `8080` (change it with `--port <PORT>`).
 
 ## Install
 
@@ -204,7 +204,8 @@ codex mcp add sharp-search -- sharp-search
 **Streamable HTTP**
 
 ```sh
-sharp-search --http     # POST http://127.0.0.1:8080/mcp
+sharp-search --http              # POST http://127.0.0.1:8080/mcp
+sharp-search --http --port 9000  # POST http://127.0.0.1:9000/mcp
 ```
 
 Try it from a terminal:
@@ -222,9 +223,11 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fetch","ar
 
 | Flag / environment variable | Meaning |
 |---|---|
-| `--http` | Serve MCP over Streamable HTTP on `0.0.0.0:8080/mcp` instead of stdio |
+| `--http` | Serve MCP over Streamable HTTP instead of stdio |
+| `--port <PORT>` | Port for `--http` (default `8080`, range `1`–`65535`) |
 | `--no-fallbacks` | Don't retry blocked or sparse pages as Slackbot/iMessage link-preview agents |
-| `--version`, `--help` | Version / usage |
+| `-V`, `--version` | Print the version |
+| `-h`, `--help` | Print usage |
 | `SEARXNG_URL` | Use this SearXNG base URL for `search` instead of the built-in engines |
 | `SHARP_SEARCH_DEBUG` | Print bot-check sandbox diagnostics to stderr |
 
@@ -334,7 +337,8 @@ the build checklist and verification log are in [docs/PLAN.md](docs/PLAN.md).
 ```
 rust-sharp-search/
 ├── src/
-│   ├── main.rs            CLI: --http, --no-fallbacks, --version, --help
+│   ├── main.rs            CLI entry point (runtime, transport selection)
+│   ├── cli.rs             Argument parsing: --http, --port, --no-fallbacks, --version, --help
 │   ├── mcp.rs             JSON-RPC / MCP layer, stdio + Streamable HTTP, tool schemas
 │   ├── search.rs          DuckDuckGo, Bing, Wikipedia fan-out; SearXNG JSON formatting
 │   ├── pages.rs           40k-char chunking + LRU page cache
