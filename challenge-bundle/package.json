@@ -1,0 +1,14 @@
+{
+  "name": "sharp-search-challenge-bundle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --format=iife --platform=browser --target=es2020 --minify --outfile=../assets/challenge.bundle.js"
+  },
+  "dependencies": {
+    "linkedom": "0.18.15"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

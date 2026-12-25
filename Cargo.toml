@@ -1,0 +1,39 @@
+[package]
+name = "sharp-search"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Web search and page fetching MCP server that passes bot checks. No browser, no Docker, no API keys."
+license = "MIT"
+repository = "https://github.com/akshatchoksi8/sharp-search-rs"
+default-run = "sharp-search"
+
+[lib]
+name = "sharp_search"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sharp-search"
+path = "src/main.rs"
+
+[[bin]]
+name = "bots"
+path = "src/bin/bots.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "io-std", "time", "sync", "signal"] }
+wreq = { version = "0.16", features = ["gzip", "brotli", "deflate", "zstd", "charset", "stream"] }
+wreq-util = "0.2"
+scraper = "0.29"
+ego-tree = "0.11"
+rquickjs = "0.15"
+serde_json = "1"
+url = "2"
+futures-util = "0.3"
+encoding_rs = "0.8"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+codegen-units = 1

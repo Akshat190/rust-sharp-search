@@ -1,0 +1,108 @@
+# Builds release binaries for every supported platform when a version tag is pushed (v*),
+# attaches them to a GitHub Release, and publishes the npm wrapper packages when NPM_TOKEN is set.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            artifact: sharp-search-x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            artifact: sharp-search-aarch64-unknown-linux-gnu
+          - os: macos-13
+            target: x86_64-apple-darwin
+            artifact: sharp-search-x86_64-apple-darwin
+          - os: macos-14
+            target: aarch64-apple-darwin
+            artifact: sharp-search-aarch64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: sharp-search-x86_64-pc-windows-msvc.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install build tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y cmake nasm perl clang libclang-dev pkg-config
+      - name: Install build tools (Windows)
+        if: runner.os == 'Windows'
+        run: choco install nasm --no-progress -y
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Build
+        run: cargo build --release --locked --bin sharp-search
+        env:
+          LIBCLANG_PATH: ${{ runner.os == 'Windows' && 'C:\Program Files\LLVM\bin' || '' }}
+      - name: Stage binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          src="target/release/sharp-search"
+          [ -f "${src}.exe" ] && src="${src}.exe"
+          cp "$src" "dist/${{ matrix.artifact }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}
+
+  github-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*
+
+  npm:
+    needs: build
+    if: ${{ secrets.NPM_TOKEN != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Sync versions from the tag
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          node -e '
+            const fs = require("fs");
+            const v = process.argv[1];
+            for (const p of ["npm/sharp-search/package.json", ...fs.readdirSync("npm").filter(d => d !== "sharp-search").map(d => "npm/" + d + "/package.json")]) {
+              const j = JSON.parse(fs.readFileSync(p, "utf8"));
+              j.version = v;
+              if (j.optionalDependencies) for (const k of Object.keys(j.optionalDependencies)) j.optionalDependencies[k] = v;
+              fs.writeFileSync(p, JSON.stringify(j, null, 2) + "\n");
+            }
+          ' "$version"
+      - run: node scripts/stage-npm.mjs dist --publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

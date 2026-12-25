@@ -1,0 +1,20 @@
+{
+  "name": "@sharp-search/linux-x64",
+  "version": "0.1.0",
+  "description": "Prebuilt sharp-search binary for linux-x64",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/akshatchoksi8/sharp-search-rs"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "files": [
+    "bin/sharp-search"
+  ],
+  "preferUnplugged": true
+}

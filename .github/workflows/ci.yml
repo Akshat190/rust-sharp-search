@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install build tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y cmake nasm perl clang libclang-dev pkg-config
+      - name: Install build tools (Windows)
+        if: runner.os == 'Windows'
+        run: choco install nasm --no-progress -y
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --locked
+        env:
+          LIBCLANG_PATH: ${{ runner.os == 'Windows' && 'C:\Program Files\LLVM\bin' || '' }}
+      - name: Smoke test (stdio)
+        if: runner.os == 'Linux'
+        run: ./scripts/check-mcp.sh ./target/debug/sharp-search
