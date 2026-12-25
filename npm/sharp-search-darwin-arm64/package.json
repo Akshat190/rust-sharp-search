@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/akshatchoksi8/sharp-search-rs"
+    "url": "https://github.com/Akshat190/rust-sharp-search"
   },
   "os": [
     "darwin"

@@ -34,7 +34,7 @@ const binary = findBinary();
 if (!binary || !fs.existsSync(binary)) {
   console.error(
     `sharp-search: no prebuilt binary for ${platform}/${arch}.\n` +
-    "Install it with 'cargo install --git https://github.com/akshatchoksi8/sharp-search-rs' or download a release binary."
+    "Install it with 'cargo install --git https://github.com/Akshat190/rust-sharp-search' or download a release binary."
   );
   process.exit(1);
 }

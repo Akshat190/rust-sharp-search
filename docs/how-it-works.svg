@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 812" width="1200" height="812" role="img" aria-label="How sharp-search-rs works: an MCP client calls search and fetch on one Rust binary; search fans out to DuckDuckGo, Bing and Wikipedia; fetch goes through an SSRF guard, Safari TLS fingerprint, a QuickJS bot-check sandbox, link-preview fallbacks and an HTML-to-Markdown converter.">
-  <title>How sharp-search-rs works</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 812" width="1200" height="812" role="img" aria-label="How Sharp Search works: an MCP client calls search and fetch on one Rust binary; search fans out to DuckDuckGo, Bing and Wikipedia; fetch goes through an SSRF guard, Safari TLS fingerprint, a QuickJS bot-check sandbox, link-preview fallbacks and an HTML-to-Markdown converter.">
+  <title>How Sharp Search works</title>
   <desc>One Rust binary. No Docker, no browser, no API keys.</desc>
   <style>
     .bg { fill: #ffffff; }
@@ -56,7 +56,7 @@
   <rect class="bg" x="0" y="0" width="1200" height="812"/>
 
   <!-- heading -->
-  <text class="title" x="60" y="44" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700">How sharp-search-rs works</text>
+  <text class="title" x="60" y="44" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700">How Sharp Search works</text>
   <text class="sub" x="60" y="68" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14">One Rust binary. No Docker, no Python, no browser, no API keys.</text>
 
   <!-- AI agent -->
@@ -145,5 +145,5 @@
   <text class="netm" x="1080" y="716" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12">cookies and form posts replayed</text>
 
   <text class="hint" x="600" y="766" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12.5">No Docker · no Python · no SearXNG service · no Node/Deno runtime · no headless browser</text>
-  <text class="hint" x="600" y="788" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">sharp-search-rs · MIT · github.com/akshatchoksi8/sharp-search-rs</text>
+  <text class="hint" x="600" y="788" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11">Sharp Search · MIT · github.com/Akshat190/rust-sharp-search</text>
 </svg>

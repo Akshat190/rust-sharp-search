@@ -1,19 +1,30 @@
-# Contributing to sharp-search-rs
+# Contributing to Sharp Search
 
-Thanks for wanting to make sharp-search-rs better! **Everyone is welcome** — first-time contributors,
+Thanks for wanting to make Sharp Search better! **Everyone is welcome** — first-time contributors,
 seasoned Rust developers, web-scraping nerds, technical writers and people who just found a site that
 doesn't load. This guide keeps contributions fast to review and easy to ship.
 
 By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). For security issues, do
 **not** open a public issue — see [SECURITY.md](SECURITY.md).
 
+## Branch model
+
+| Branch | Purpose |
+|---|---|
+| `main` | Stable, released code. Direct pushes are limited to release commits by maintainers. |
+| `dev` | Integration branch for the next release. **Open pull requests against `dev`.** |
+
+- Create feature branches from `dev`, e.g. `feat/mojeek-engine` or `fix/table-markdown`.
+- Small documentation fixes may also target `main` if they don't depend on unreleased code; when in doubt, target `dev`.
+- Releases: maintainers merge `dev` into `main`, tag `vX.Y.Z` and push the tag.
+
 ## Ways to contribute
 
 - **Report a bug or a page that fails to fetch** — open a
-  [bug report](https://github.com/akshatchoksi8/sharp-search-rs/issues/new?template=bug_report.yml)
+  [bug report](https://github.com/Akshat190/rust-sharp-search/issues/new?template=bug_report.yml)
   with the URL and the tool output.
 - **Suggest a feature or a new search engine** — open a
-  [feature request](https://github.com/akshatchoksi8/sharp-search-rs/issues/new?template=feature_request.yml).
+  [feature request](https://github.com/Akshat190/rust-sharp-search/issues/new?template=feature_request.yml).
 - **Improve docs, examples or the README** — small doc PRs are very welcome.
 - **Write code** — bug fixes, new search-engine parsers, Markdown edge cases, bot-check DOM APIs,
   tests, benchmarks, CI or platform support.
@@ -117,7 +128,7 @@ More background: [docs/DESIGN.md](docs/DESIGN.md) (decisions and parity rules) a
 - **Tests:** add or update tests for behaviour changes; keep `cargo test` offline and fast.
 - **Dependencies:** prefer the existing crates; a new dependency needs a reason in the PR
   (maintenance, build requirements, binary size).
-- **Parity:** sharp-search-rs follows the original sharp-search's output format and error messages
+- **Parity:** Sharp Search follows the original sharp-search's output format and error messages
   where it makes sense. If you intentionally change behaviour, say so in the PR and update the README.
 - **Comments:** explain *why*, not *what*; avoid noise.
 - **Commits/PRs:** one logical change per PR; clear title and description using the PR template.
@@ -126,7 +137,7 @@ More background: [docs/DESIGN.md](docs/DESIGN.md) (decisions and parity rules) a
 
 ## Opening a pull request
 
-Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Include:
+Open your PR against the **`dev`** branch and use the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Include:
 
 1. What changed and why (link the issue if there is one).
 2. What you ran to test it (e.g. `cargo test`, `./scripts/check-mcp.ps1`, live fetch results).
@@ -141,12 +152,12 @@ fine for early feedback.
 1. Update the version in `Cargo.toml`, `npm/sharp-search/package.json` and the five
    `npm/sharp-search-*/package.json` files (and the banner/social card version if you like); update
    `CHANGELOG.md`.
-2. Commit, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+2. Merge `dev` into `main` (`git checkout main && git merge --ff-only dev`), then tag and push: `git tag vX.Y.Z && git push origin main dev vX.Y.Z`.
 3. The [release workflow](.github/workflows/release.yml) builds the five platform binaries, attaches
    them to the GitHub Release and publishes the staged npm packages when `NPM_TOKEN` is configured.
 4. Verify the release assets and `npx -y sharp-search --version`.
 
 ## Questions?
 
-Open a [discussion or issue](https://github.com/akshatchoksi8/sharp-search-rs/issues) — no question is
+Open a [discussion or issue](https://github.com/Akshat190/rust-sharp-search/issues) — no question is
 too small. Happy hacking!

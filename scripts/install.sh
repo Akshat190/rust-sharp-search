@@ -1,8 +1,8 @@
 #!/bin/sh
 # Installs the latest sharp-search release for Linux or macOS.
-#   curl -LsSf https://raw.githubusercontent.com/akshatchoksi8/sharp-search-rs/main/scripts/install.sh | sh
+#   curl -LsSf https://raw.githubusercontent.com/Akshat190/rust-sharp-search/main/scripts/install.sh | sh
 set -eu
-REPO="${SHARP_SEARCH_REPO:-akshatchoksi8/sharp-search-rs}"
+REPO="${SHARP_SEARCH_REPO:-Akshat190/rust-sharp-search}"
 VERSION="${1:-latest}"
 OS="$(uname -s)"
 ARCH="$(uname -m)"

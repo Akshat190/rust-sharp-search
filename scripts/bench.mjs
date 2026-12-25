@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Live MCP benchmark for sharp-search-rs: search hit rate, search latency and fetch latency.
+// Live MCP benchmark for Sharp Search: search hit rate, search latency and fetch latency.
 // Usage: node scripts/bench.mjs [path-to-sharp-search-binary] [--json]
 // Exits after printing a Markdown-friendly summary. Requires network access.
 import { spawn } from "node:child_process";
@@ -141,7 +141,7 @@ try {
   };
   if (jsonOut) console.log(JSON.stringify(summary, null, 2));
   else {
-    console.log("sharp-search-rs live benchmark (" + exe + ")");
+    console.log("Sharp Search live benchmark (" + exe + ")");
     console.log("  search top-" + TOP + " hits: " + summary.searchHits + " (" + summary.searchHitPercent + "%)");
     console.log("  median search latency: " + summary.medianSearchMs + " ms");
     console.log("  median fetch latency:  " + summary.medianFetchMs + " ms (" + summary.fetchOk + " pages fetched)");

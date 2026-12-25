@@ -1,4 +1,4 @@
-# sharp-search-rs — design
+# Sharp Search — design
 
 Status: implemented. Derived from the plan agreed on 2026-12-25.
 

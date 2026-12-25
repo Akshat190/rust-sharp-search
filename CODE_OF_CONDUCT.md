@@ -61,7 +61,7 @@ representative at an online or offline event.
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement through the
 repository's GitHub "Report a vulnerability" form or by contacting the
-repository owner, @akshatchoksi8, directly on GitHub. All complaints will be
+repository owner, @Akshat190, directly on GitHub. All complaints will be
 reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

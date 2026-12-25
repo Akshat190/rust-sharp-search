@@ -1,4 +1,4 @@
-# sharp-search-rs — build plan and status
+# Sharp Search — build plan and status
 
 Every task below is done and verified unless marked. See the end for the verification commands run.
 
@@ -86,3 +86,12 @@ Every task below is done and verified unless marked. See the end for the verific
 | Peak working set (release HTTP server, 5 mixed calls) | 24 MB |
 | Tool schema size | 925 characters |
 | Release binary | 11.0 MB (11,564,032 bytes) |
+
+## Open-source publication (2026-12-25)
+
+- [x] Repository: https://github.com/Akshat190/rust-sharp-search (remote `origin`, default branch `main`)
+- [x] Branch model: `main` = stable; `dev` = integration branch, PRs target `dev` (documented in CONTRIBUTING.md)
+- [x] Brand unified as **Sharp Search** (binary / crate / npm packages remain `sharp-search`); upstream credit to Belluxx/sharp-search kept
+- [x] Links, badges, install scripts, package metadata, docs images and social card updated to the new repository
+- [x] Added Dependabot config, `dev` branch CI triggers, branch model docs, star CTA and H1 on the README
+- [x] Social card PNG regenerated from the updated SVG; SVG deliverables re-rendered and inspected

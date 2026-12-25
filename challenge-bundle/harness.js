@@ -1,4 +1,4 @@
-// sharp-search-rs challenge harness — bundled with linkedom into the embedded QuickJS sandbox.
+// Sharp Search challenge harness — bundled with linkedom into the embedded QuickJS sandbox.
 // Exposes a deterministic, synchronous-drive API on globalThis:
 //   __sharpStart(url, html) -> sets up the page and runs its inline scripts + DOMContentLoaded
 //   __sharpDone()           -> true once a navigation has been triggered

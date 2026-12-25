@@ -33,7 +33,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: sharp-search-rs version / commit
+      label: Sharp Search version / commit
       placeholder: "0.1.0 (output of `sharp-search --version`)"
     validations:
       required: true

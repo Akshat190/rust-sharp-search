@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="sharp-search-rs — web search and page fetching MCP server. Passes bot checks. One binary. No Docker, no browser, no API keys.">
-  <title>sharp-search-rs</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Sharp Search — web search and page fetching MCP server. Passes bot checks. One binary. No Docker, no browser, no API keys.">
+  <title>Sharp Search</title>
   <defs>
     <linearGradient id="lit" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ff8182"/>
@@ -30,7 +30,7 @@
     <path fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="2.4" d="M78 0 L34 62 L20 218"/>
   </g>
 
-  <text class="sans" x="250" y="146" fill="#e6edf3" font-size="104" font-weight="700" letter-spacing="-3">sharp-search<tspan fill="#f85149">-rs</tspan></text>
+  <text class="sans" x="250" y="146" fill="#e6edf3" font-size="104" font-weight="700" letter-spacing="-3">sharp<tspan fill="#f85149">-search</tspan></text>
   <text class="sans" x="256" y="214" fill="#c9d1d9" font-size="32" font-weight="600">Passes bot checks. One binary.</text>
   <text class="sans" x="256" y="258" fill="#9198a1" font-size="27">No Docker. No browser. No API keys. No Python, Node or SearXNG service.</text>
 
@@ -64,5 +64,5 @@
   <!-- footer stats line -->
   <line x1="76" y1="568" x2="1204" y2="568" stroke="#30363d"/>
   <text class="mono" x="76" y="602" fill="#9198a1" font-size="17">MCP · RUST · MIT · OPEN SOURCE</text>
-  <text class="mono" x="1204" y="602" text-anchor="end" fill="#9198a1" font-size="17">github.com/akshatchoksi8/sharp-search-rs</text>
+  <text class="mono" x="1204" y="602" text-anchor="end" fill="#9198a1" font-size="17">github.com/Akshat190/rust-sharp-search</text>
 </svg>

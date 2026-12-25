@@ -1,12 +1,12 @@
 # Installs the latest sharp-search release for Windows x64.
-#   irm https://raw.githubusercontent.com/akshatchoksi8/sharp-search-rs/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Akshat190/rust-sharp-search/main/scripts/install.ps1 | iex
 # Options: -Version 0.1.0  -Dir C:\Tools\sharp-search
 param(
     [string]$Version = "latest",
     [string]$Dir = "$env:LOCALAPPDATA\sharp-search\bin"
 )
 $ErrorActionPreference = "Stop"
-$repo = if ($env:SHARP_SEARCH_REPO) { $env:SHARP_SEARCH_REPO } else { "akshatchoksi8/sharp-search-rs" }
+$repo = if ($env:SHARP_SEARCH_REPO) { $env:SHARP_SEARCH_REPO } else { "Akshat190/rust-sharp-search" }
 $asset = "sharp-search-x86_64-pc-windows-msvc.exe"
 if ($Version -eq "latest") {
     $url = "https://github.com/$repo/releases/latest/download/$asset"
