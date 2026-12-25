@@ -6,6 +6,11 @@ All notable changes to Sharp Search are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- `docs/FAQ.md`: answers for setup (Claude Desktop, HTTP, npm), chunked pages, search failures, 403s,
+  sandbox behaviour, build prerequisites and benchmarks; linked from the README and CONTRIBUTING.
+
 ### Added
 
 - `--searxng-url <URL>`: use a SearXNG instance for `search` without setting `SEARXNG_URL`

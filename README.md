@@ -34,6 +34,7 @@ Node.js/Deno, no API keys. Just one ~11 MB executable.
 - [Security](#security)
 - [Building from source](#building-from-source)
 - [Contributing](#contributing)
+- [FAQ and troubleshooting](#faq-and-troubleshooting)
 - [Project layout](#project-layout)
 - [Credits and license](#credits-and-license)
 
@@ -294,6 +295,11 @@ node scripts/bench.mjs target/release/sharp-search   # live search + fetch bench
 node scripts/stage-npm.mjs dist                # stage npm packages from release artifacts
 ```
 
+## FAQ and troubleshooting
+
+Common questions — Claude Desktop setup, chunked pages, "No results found", 403s, the bot-check
+sandbox, build prerequisites and benchmarks — are answered in [docs/FAQ.md](docs/FAQ.md).
+
 ## Contributing
 
 **All contributions are welcome** — bug reports, search-engine parsers, more bot-check patterns,
@@ -355,7 +361,7 @@ rust-sharp-search/
 ├── tests/offline.rs             local mock website integration tests
 ├── npm/                         npm wrapper + per-platform binary packages
 ├── scripts/                     install scripts, smoke tests, live benchmark, npm staging
-├── docs/                        banner, how-it-works, benchmark charts, social card, design docs
+├── docs/                    FAQ, banner, how-it-works, benchmark charts, social card, design docs
 ├── .github/workflows/           ci.yml (Linux + Windows tests), release.yml (5-platform release)
 ├── Cargo.toml / Cargo.lock      Rust crate
 └── Dockerfile                   optional container image
