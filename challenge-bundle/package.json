@@ -9,6 +9,6 @@
     "linkedom": "0.18.15"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.28.2"
   }
 }
