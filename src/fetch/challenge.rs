@@ -186,4 +186,52 @@ mod tests {
         assert!(step.url.contains("TypeError"), "{}", step.url);
         assert!(!step.url.contains("fetched"), "{}", step.url);
     }
+
+    #[test]
+    fn window_location_assignment_navigates() {
+        let html = r#"<script>window.location = "/assigned?x=1";</script>"#;
+        let step = run_scripts("https://site.test/start", html, &cfg()).expect("step");
+        assert_eq!(step.method, "GET");
+        assert_eq!(step.url, "https://site.test/assigned?x=1");
+    }
+
+    #[test]
+    fn location_assign_and_replace_navigate() {
+        for (call, expected) in [
+            ("location.assign('/assign')", "https://site.test/assign"),
+            (
+                "location.replace('/replace?q=1')",
+                "https://site.test/replace?q=1",
+            ),
+        ] {
+            let html = format!("<script>setTimeout(() => {{ {call} }}, 10)</script>");
+            let step = run_scripts("https://site.test/start", &html, &cfg()).expect(call);
+            assert_eq!(step.url, expected, "{call}");
+        }
+    }
+
+    #[test]
+    fn cookie_assignments_accumulate() {
+        let html = r#"<form action="/done" method="get"><input name="ok" value="1"></form><script>document.cookie = "a=1; path=/"; document.cookie = "b=2; path=/"; document.forms[0].submit();</script>"#;
+        let step = run_scripts("https://site.test/check", html, &cfg()).expect("step");
+        assert_eq!(step.cookie.as_deref(), Some("a=1; b=2"));
+        assert_eq!(step.url, "https://site.test/done?ok=1");
+    }
+
+    #[test]
+    fn form_payload_skips_unchecked_and_disabled_fields() {
+        let html = r#"<form action="/save" method="post"><input name="keep" value="yes"><input type="checkbox" name="unchecked"><input type="checkbox" name="checked" checked value="on"><input name="off" value="no" disabled><button name="send" value="1">Go</button></form><script>document.forms[0].submit();</script>"#;
+        let step = run_scripts("https://site.test/check", html, &cfg()).expect("step");
+        assert_eq!(step.method, "POST");
+        assert_eq!(step.url, "https://site.test/save");
+        assert_eq!(step.body.as_deref(), Some("keep=yes&checked=on"));
+    }
+
+    #[test]
+    fn clicked_submit_button_submits_its_form() {
+        let html = r#"<form action="/search" method="get"><input name="q" value="rust"><button type="submit" name="go" value="1">Go</button></form><script>document.querySelector("button").click();</script>"#;
+        let step = run_scripts("https://site.test/app/", html, &cfg()).expect("step");
+        assert_eq!(step.method, "GET");
+        assert_eq!(step.url, "https://site.test/search?q=rust&go=1");
+    }
 }

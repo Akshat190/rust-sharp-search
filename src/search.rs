@@ -819,4 +819,101 @@ mod tests {
         );
         assert_eq!(parsed[0].snippet, "Rust is a language \"here\"");
     }
+
+    const DDG_HTML: &str = r#"<div id="links" class="results">
+        <div class="result results_links results_links_deep web-result">
+            <h2 class="result__title"><a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.rust-lang.org%2F&rut=abc">Rust</a></h2>
+            <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.rust-lang.org%2F">A language empowering everyone</a>
+        </div>
+        <div class="result result--ad">
+            <h2 class="result__title"><a class="result__a" href="https://ads.example.com/">Buy Rust</a></h2>
+        </div>
+        <div class="result results_links">
+            <h2 class="result__title"><a class="result__a" href="https://docs.rs/">Docs.rs</a></h2>
+            <div class="result__snippet">Documentation for crates</div>
+        </div>
+    </div>"#;
+
+    const DDG_LITE: &str = r#"<table>
+        <tr><td>1.</td><td><a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fa&rut=x" class='result-link'>Example A</a></td></tr>
+        <tr><td></td><td class='result-snippet'>Snippet <b>A</b></td></tr>
+        <tr><td>2.</td><td><a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fb&rut=y" class='result-link'>Example B</a></td></tr>
+        <tr><td></td><td class='result-snippet'>Snippet B</td></tr>
+    </table>"#;
+
+    const BING_HTML: &str = r#"<ol id="b_results">
+        <li class="b_algo"><h2><a href="https://www.bing.com/ck/a?!&amp;&amp;p=1&amp;u=a1aHR0cHM6Ly9lbi53aWtpcGVkaWEub3JnLw&amp;ntb=1">Wikipedia</a></h2><div class="b_caption"><p>The free encyclopedia</p></div></li>
+        <li class="b_ad"><h2><a href="https://ads.example.com/">Sponsored</a></h2></li>
+        <li class="b_algo"><h2><a href="https://rust-lang.org/">Rust</a></h2><p>Systems language</p></li>
+    </ol>"#;
+
+    #[test]
+    fn parses_duckduckgo_html_results() {
+        let results = parse_ddg_html(DDG_HTML, 8);
+        assert_eq!(results.len(), 2, "ad result must be skipped");
+        assert_eq!(results[0].title, "Rust");
+        assert_eq!(results[0].url, "https://www.rust-lang.org/");
+        assert_eq!(results[0].snippet, "A language empowering everyone");
+        assert_eq!(
+            results[1],
+            RawResult {
+                title: "Docs.rs".into(),
+                url: "https://docs.rs/".into(),
+                snippet: "Documentation for crates".into()
+            }
+        );
+        assert_eq!(parse_ddg_html(DDG_HTML, 1).len(), 1, "limit is respected");
+    }
+
+    #[test]
+    fn parses_duckduckgo_lite_results() {
+        let results = parse_ddg_lite(DDG_LITE, 8);
+        assert_eq!(results.len(), 2);
+        assert_eq!(
+            results[0],
+            RawResult {
+                title: "Example A".into(),
+                url: "https://example.com/a".into(),
+                snippet: "Snippet A".into()
+            }
+        );
+        assert_eq!(results[1].url, "https://example.com/b");
+        assert_eq!(results[1].snippet, "Snippet B");
+        assert_eq!(parse_ddg_lite(DDG_LITE, 1).len(), 1, "limit is respected");
+    }
+
+    #[test]
+    fn parses_bing_results_and_decodes_redirects() {
+        let results = parse_bing(BING_HTML, 8);
+        assert_eq!(results.len(), 2, "ad result must be skipped");
+        assert_eq!(results[0].title, "Wikipedia");
+        assert_eq!(results[0].url, "https://en.wikipedia.org/");
+        assert_eq!(results[0].snippet, "The free encyclopedia");
+        assert_eq!(results[1].title, "Rust");
+        assert_eq!(results[1].url, "https://rust-lang.org/");
+        assert_eq!(results[1].snippet, "Systems language");
+        assert_eq!(parse_bing(BING_HTML, 1).len(), 1, "limit is respected");
+    }
+
+    #[test]
+    fn merge_collapses_trailing_slash_and_fragment_duplicates() {
+        let r = |title: &str, url: &str| RawResult {
+            title: title.into(),
+            url: url.into(),
+            snippet: String::new(),
+        };
+        let lists = vec![
+            vec![
+                r("A", "https://a.example/page/"),
+                r("A fragment", "https://a.example/page#top"),
+            ],
+            vec![
+                r("A again", "https://a.example/page#bottom"),
+                r("B", "https://b.example/"),
+            ],
+        ];
+        let merged = merge_results(lists, 10);
+        let titles: Vec<&str> = merged.iter().map(|m| m.title.as_str()).collect();
+        assert_eq!(titles, vec!["A", "B"]);
+    }
 }
