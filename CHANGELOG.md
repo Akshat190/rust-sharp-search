@@ -6,6 +6,11 @@ All notable changes to Sharp Search are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `--port <PORT>`: choose the port for Streamable HTTP (`sharp-search --http --port 9000`, default 8080);
+  invalid or missing values exit with code 2. Includes unit tests for the CLI parser.
+
 ## [0.1.0] - 2026-12-25
 
 First public release: a single-binary Rust MCP server for web search and page fetching.
