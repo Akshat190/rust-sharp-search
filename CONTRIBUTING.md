@@ -159,5 +159,6 @@ fine for early feedback.
 
 ## Questions?
 
-Open a [discussion or issue](https://github.com/Akshat190/rust-sharp-search/issues) — no question is
-too small. Happy hacking!
+Read [docs/FAQ.md](docs/FAQ.md) first — it covers setup, troubleshooting and build questions.
+Then open a [discussion or issue](https://github.com/Akshat190/rust-sharp-search/issues) — no
+question is too small. Happy hacking!
