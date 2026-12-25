@@ -1,8 +1,9 @@
 //! Web search: merges several engines directly (DuckDuckGo, Bing, Wikipedia), or queries a
 //! SearXNG instance when \`SEARXNG_URL\` is set.
 
-use std::collections::HashSet;
-use std::time::Duration;
+use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
+use std::time::{Duration, Instant};
 
 use futures_util::future::{BoxFuture, join_all};
 use scraper::{ElementRef, Html, Selector};
@@ -46,6 +47,59 @@ impl SearchConfig {
         Self {
             searxng_url: clean(cli_value).or_else(|| clean(env_value)),
         }
+    }
+}
+
+/// How long a search answer is served from memory before the engines are queried again.
+pub const CACHE_TTL: Duration = Duration::from_secs(300);
+const CACHE_CAPACITY: usize = 128;
+/// Small in-memory LRU cache for search answers (keyed by lower-cased query and limit).
+#[derive(Debug, Default)]
+pub struct SearchCache {
+    entries: HashMap<(String, usize), (Instant, String)>,
+    order: Vec<(String, usize)>,
+}
+
+impl SearchCache {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The cached answer for `query`/`limit`, if present and younger than `CACHE_TTL`.
+    pub fn get(&mut self, query: &str, limit: usize, now: Instant) -> Option<String> {
+        let key = (query.to_ascii_lowercase(), limit);
+        let Some((stored, answer)) = self.entries.get(&key) else {
+            return None;
+        };
+        if now.saturating_duration_since(*stored) >= CACHE_TTL {
+            self.entries.remove(&key);
+            self.order.retain(|entry| entry != &key);
+            return None;
+        }
+        let answer = answer.clone();
+        self.order.retain(|entry| entry != &key);
+        self.order.push(key);
+        Some(answer)
+    }
+
+    /// Store an answer, refreshing its position and evicting the least recently used entry.
+    pub fn insert(&mut self, query: &str, limit: usize, answer: String, now: Instant) {
+        let key = (query.to_ascii_lowercase(), limit);
+        self.entries.insert(key.clone(), (now, answer));
+        self.order.retain(|entry| entry != &key);
+        self.order.push(key);
+        while self.entries.len() > CACHE_CAPACITY {
+            if self.order.is_empty() {
+                break;
+            }
+            let oldest = self.order.remove(0);
+            self.entries.remove(&oldest);
+        }
+    }
+
+    #[cfg(test)]
+    pub fn len(&self) -> usize {
+        self.entries.len()
     }
 }
 
@@ -444,19 +498,31 @@ fn parse_wikipedia(body: &str, limit: usize) -> Vec<RawResult> {
     out
 }
 
+/// One shared HTTP client for all engines: connection pooling and keep-alive let repeated searches
+/// reuse TLS connections instead of paying a handshake to every engine on every query.
+fn http_client() -> Result<&'static wreq::Client, String> {
+    static CLIENT: OnceLock<Result<wreq::Client, String>> = OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            wreq::Client::builder()
+                .emulation(Emulation::Chrome143)
+                .redirect(wreq::redirect::Policy::limited(5))
+                .timeout(Duration::from_secs(20))
+                .connect_timeout(Duration::from_secs(10))
+                .no_proxy()
+                .gzip(true)
+                .brotli(true)
+                .deflate(true)
+                .zstd(true)
+                .build()
+                .map_err(|error| format!("request failed: {error}"))
+        })
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
 async fn http_get(url: &str) -> Result<String, String> {
-    let client = wreq::Client::builder()
-        .emulation(Emulation::Chrome143)
-        .redirect(wreq::redirect::Policy::limited(5))
-        .timeout(Duration::from_secs(20))
-        .connect_timeout(Duration::from_secs(10))
-        .no_proxy()
-        .gzip(true)
-        .brotli(true)
-        .deflate(true)
-        .zstd(true)
-        .build()
-        .map_err(|error| format!("request failed: {error}"))?;
+    let client = http_client()?;
     let response = client.get(url).send().await.map_err(|error| {
         if error.is_timeout() {
             "timed out".to_string()
@@ -806,6 +872,49 @@ mod tests {
 
         let blank_env = SearchConfig::from_sources(Some("  ".into()), None);
         assert_eq!(blank_env.searxng_url, None);
+    }
+
+    #[test]
+    fn cache_serves_and_expires_answers() {
+        let mut cache = SearchCache::new();
+        let t0 = Instant::now();
+        cache.insert("Rust Lang", 8, "answer-1".to_string(), t0);
+        assert_eq!(
+            cache
+                .get("rust lang", 8, t0 + Duration::from_secs(10))
+                .as_deref(),
+            Some("answer-1")
+        );
+        // The limit is part of the key.
+        assert_eq!(
+            cache.get("rust lang", 5, t0 + Duration::from_secs(10)),
+            None
+        );
+        // Expired entries are dropped.
+        assert_eq!(
+            cache.get("rust lang", 8, t0 + CACHE_TTL + Duration::from_secs(1)),
+            None
+        );
+        assert_eq!(cache.len(), 0);
+    }
+
+    #[test]
+    fn cache_evicts_least_recently_used() {
+        let mut cache = SearchCache::new();
+        let t0 = Instant::now();
+        for i in 0..CACHE_CAPACITY {
+            cache.insert(&format!("q{i}"), 8, format!("a{i}"), t0);
+        }
+        // Touch q0 so q1 becomes the oldest entry.
+        assert!(cache.get("q0", 8, t0 + Duration::from_secs(1)).is_some());
+        cache.insert("new", 8, "fresh".to_string(), t0 + Duration::from_secs(2));
+        assert_eq!(cache.len(), CACHE_CAPACITY);
+        assert_eq!(cache.get("q1", 8, t0 + Duration::from_secs(3)), None);
+        assert!(cache.get("q0", 8, t0 + Duration::from_secs(3)).is_some());
+        assert_eq!(
+            cache.get("new", 8, t0 + Duration::from_secs(3)).as_deref(),
+            Some("fresh")
+        );
     }
 
     #[test]
