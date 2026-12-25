@@ -13,12 +13,37 @@ const DROPPED: &[&str] = &[
     "aside", "button", "select", "textarea",
 ];
 const DROPPED_ROLES: &[&str] = &[
-    "navigation", "banner", "contentinfo", "complementary", "search", "dialog",
+    "navigation",
+    "banner",
+    "contentinfo",
+    "complementary",
+    "search",
+    "dialog",
 ];
 const HEADINGS: &[&str] = &["h1", "h2", "h3", "h4", "h5", "h6"];
 const BLOCKS: &[&str] = &[
-    "address", "article", "blockquote", "details", "div", "dl", "dd", "dt", "fieldset", "figcaption",
-    "figure", "form", "header", "hr", "main", "ol", "p", "section", "summary", "table", "td", "th",
+    "address",
+    "article",
+    "blockquote",
+    "details",
+    "div",
+    "dl",
+    "dd",
+    "dt",
+    "fieldset",
+    "figcaption",
+    "figure",
+    "form",
+    "header",
+    "hr",
+    "main",
+    "ol",
+    "p",
+    "section",
+    "summary",
+    "table",
+    "td",
+    "th",
     "ul",
 ];
 /// The most text in a table cell for its row to count as one Markdown table line.
@@ -106,7 +131,11 @@ fn render(node: NodeRef<'_, Node>, base: &str, out: &mut Vec<String>) {
                 return;
             }
             if tag == "pre" {
-                out.push(format!("\n\n{f}\n{}\n{f}\n\n", text_content(&node).trim_matches('\n'), f = "```"));
+                out.push(format!(
+                    "\n\n{f}\n{}\n{f}\n\n",
+                    text_content(&node).trim_matches('\n'),
+                    f = "```"
+                ));
                 return;
             }
             if tag == "tr" {
@@ -225,9 +254,9 @@ fn cells(row: &NodeRef<'_, Node>, base: &str) -> Option<Vec<String>> {
         if el.name() != "td" && el.name() != "th" {
             return None;
         }
-        if cell.descendants().skip(1).any(|d| {
-            matches!(d.value(), Node::Element(e) if matches!(e.name(), "tr" | "pre" | "table"))
-        }) {
+        if cell.descendants().skip(1).any(
+            |d| matches!(d.value(), Node::Element(e) if matches!(e.name(), "tr" | "pre" | "table")),
+        ) {
             return None;
         }
         if inline(&text_content(cell)).chars().count() > CELL {
@@ -292,7 +321,9 @@ mod tests {
     #[test]
     fn links_only_other_pages() {
         assert_eq!(
-            links(r##"<a href="/a">A</a><a href="#top">Top</a><a href=" ">None</a><a>None</a><a href="mailto:a@site.test">Mail</a>"##),
+            links(
+                r##"<a href="/a">A</a><a href="#top">Top</a><a href=" ">None</a><a>None</a><a href="mailto:a@site.test">Mail</a>"##
+            ),
             1
         );
     }
@@ -320,7 +351,10 @@ mod tests {
         let body = "<html><title>T</title><nav>Menu</nav><h2>Steps</h2><ul><li>One</li><li>Two</li></ul><table><tr><td>a</td><td>b</td></tr></table><pre>x  = 1\n  y</pre><footer>Legal</footer></html>";
         let (title, text) = page_text(body, "https://site.test/");
         assert_eq!(title, "T");
-        assert_eq!(text, "## Steps\n\n- One\n- Two\n\n| a | b\n\n```\nx  = 1\n  y\n```");
+        assert_eq!(
+            text,
+            "## Steps\n\n- One\n- Two\n\n| a | b\n\n```\nx  = 1\n  y\n```"
+        );
     }
 
     #[test]
@@ -340,14 +374,20 @@ mod tests {
         );
         assert_eq!(
             page_text(&body, "https://site.test/").1,
-            format!("Menu\n\n| a | b\n\n1\n2\n\n```\nx  = 1\n  y\n```\n\n{}\n\nEnd", text.trim())
+            format!(
+                "Menu\n\n| a | b\n\n1\n2\n\n```\nx  = 1\n  y\n```\n\n{}\n\nEnd",
+                text.trim()
+            )
         );
     }
 
     #[test]
     fn form_content_is_kept() {
         let body = r#"<html><body>Shop<form><h1>Board</h1><label>Price <b>10</b></label><input value="1"><select><option>IT</option></select><textarea>Note</textarea><button>Buy</button></form></body></html>"#;
-        assert_eq!(page_text(body, "https://site.test/").1, "Shop\n\n# Board\n\nPrice 10");
+        assert_eq!(
+            page_text(body, "https://site.test/").1,
+            "Shop\n\n# Board\n\nPrice 10"
+        );
     }
 
     #[test]

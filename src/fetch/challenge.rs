@@ -28,7 +28,8 @@ pub struct ChallengeStep {
 /// Run the page's scripts offline. Returns None if no navigation is triggered within the wait,
 /// if the scripts exceed the limits, or if anything fails.
 pub fn run_scripts(url: &str, html: &str, cfg: &FetchConfig) -> Option<ChallengeStep> {
-    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_inner(url, html, cfg)));
+    let result =
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_inner(url, html, cfg)));
     result.ok().flatten()
 }
 
@@ -39,14 +40,18 @@ fn debug(message: impl std::fmt::Display) {
 }
 
 fn run_inner(url: &str, html: &str, cfg: &FetchConfig) -> Option<ChallengeStep> {
-    let runtime = Runtime::new().map_err(|e| debug(format!("runtime: {e}"))).ok()?;
+    let runtime = Runtime::new()
+        .map_err(|e| debug(format!("runtime: {e}")))
+        .ok()?;
     runtime.set_memory_limit(cfg.challenge_memory_bytes.max(1 << 20));
     runtime.set_max_stack_size(4 << 20);
     let limit = Duration::from_secs(cfg.challenge_seconds.max(1));
     let started = Instant::now();
     runtime.set_interrupt_handler(Some(Box::new(move || started.elapsed() > limit)));
 
-    let context = Context::full(&runtime).map_err(|e| debug(format!("context: {e}"))).ok()?;
+    let context = Context::full(&runtime)
+        .map_err(|e| debug(format!("context: {e}")))
+        .ok()?;
     let value = context
         .with(|ctx| -> rquickjs::Result<Option<Value>> {
             // rquickjs ships QuickJS without Intl; linkedom's cssom only needs NumberFormat.
@@ -132,7 +137,10 @@ mod tests {
         assert_eq!(step.method, "POST");
         assert_eq!(step.url, "https://site.test/submit");
         assert_eq!(step.body.as_deref(), Some("token=x%20y&note=hello"));
-        assert_eq!(step.kind.as_deref(), Some("application/x-www-form-urlencoded"));
+        assert_eq!(
+            step.kind.as_deref(),
+            Some("application/x-www-form-urlencoded")
+        );
         assert_eq!(step.cookie.as_deref(), Some("s=1"));
     }
 
@@ -153,7 +161,8 @@ mod tests {
     fn memory_is_limited() {
         let mut c = cfg();
         c.challenge_memory_bytes = 32 << 20;
-        let html = r#"<script>const kept = []; for (;;) kept.push(new Uint8Array(5e6).fill(1))</script>"#;
+        let html =
+            r#"<script>const kept = []; for (;;) kept.push(new Uint8Array(5e6).fill(1))</script>"#;
         assert_eq!(run_scripts("https://site.test/oom", html, &c), None);
     }
 

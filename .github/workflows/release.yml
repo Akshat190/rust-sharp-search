@@ -31,23 +31,38 @@ jobs:
             target: x86_64-pc-windows-msvc
             artifact: sharp-search-x86_64-pc-windows-msvc.exe
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Install build tools (Linux)
+      - name: Install build tools and locate libclang (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y cmake nasm perl clang libclang-dev pkg-config
-      - name: Install build tools (Windows)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake nasm perl clang libclang-dev pkg-config
+          libclang="$(find /usr/lib /usr/local/lib -name 'libclang.so*' -o -name 'libclang-*.so*' 2>/dev/null | head -n 1)"
+          if [ -z "$libclang" ]; then echo "libclang not found after installing libclang-dev" >&2; exit 1; fi
+          echo "LIBCLANG_PATH=$(dirname "$libclang")" >> "$GITHUB_ENV"
+          echo "Using libclang: $libclang"
+      - name: Install build tools and locate libclang (Windows)
         if: runner.os == 'Windows'
-        run: choco install nasm --no-progress -y
+        shell: pwsh
+        run: |
+          choco install nasm --no-progress -y
+          $llvm = 'C:\Program Files\LLVM\bin'
+          if (-not (Test-Path (Join-Path $llvm 'libclang.dll'))) {
+            $found = Get-ChildItem 'C:\Program Files\LLVM','C:\Program Files (x86)\LLVM' -Recurse -Filter libclang.dll -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $found) { throw 'libclang.dll not found; install LLVM' }
+            $llvm = $found.DirectoryName
+          }
+          "LIBCLANG_PATH=$llvm" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Using libclang: $llvm"
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
       - name: Build
         run: cargo build --release --locked --bin sharp-search
-        env:
-          LIBCLANG_PATH: ${{ runner.os == 'Windows' && 'C:\Program Files\LLVM\bin' || '' }}
       - name: Stage binary
         shell: bash
         run: |

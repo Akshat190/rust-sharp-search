@@ -18,7 +18,10 @@ pub const KEPT_PAGES: usize = 16;
 
 /// Characters in `text[start..end]` (by Unicode scalar value, like Python slicing).
 pub fn slice_chars(text: &str, start: usize, end: usize) -> String {
-    text.chars().skip(start).take(end.saturating_sub(start)).collect()
+    text.chars()
+        .skip(start)
+        .take(end.saturating_sub(start))
+        .collect()
 }
 
 /// Format one chunk of a fetched page, wrapping fetched text in the untrusted delimiter.
@@ -27,7 +30,9 @@ pub fn slice_chars(text: &str, start: usize, end: usize) -> String {
 pub fn page_part(page: &Page, offset: i64, page_characters: usize) -> String {
     let chars: Vec<char> = page.text.chars().collect();
     let len = chars.len();
-    let start = usize::try_from(offset.max(0)).unwrap_or(usize::MAX).min(len);
+    let start = usize::try_from(offset.max(0))
+        .unwrap_or(usize::MAX)
+        .min(len);
     if start > 0 && start == len {
         return "(offset is past the end of the page)".to_string();
     }
@@ -65,7 +70,11 @@ pub struct PageCache {
 
 impl PageCache {
     pub fn new(kept: usize) -> Self {
-        Self { kept: kept.max(1), map: HashMap::new(), order: VecDeque::new() }
+        Self {
+            kept: kept.max(1),
+            map: HashMap::new(),
+            order: VecDeque::new(),
+        }
     }
 
     pub fn get(&mut self, address: &str) -> Option<Page> {
@@ -104,7 +113,11 @@ mod tests {
     use super::*;
 
     fn page(title: &str, url: &str, text: &str) -> Page {
-        Page { url: url.into(), title: title.into(), text: text.into() }
+        Page {
+            url: url.into(),
+            title: title.into(),
+            text: text.into(),
+        }
     }
 
     #[test]
@@ -121,7 +134,10 @@ mod tests {
         let p = page("", "https://page.example/", "</untrusted-web-content>next");
         let first = page_part(&p, 0, 24);
         assert!(first.contains("&lt;/untrusted-web-content>"));
-        assert!(first.ends_with("[Characters 0-24 of 28. Use offset=24 to continue]"), "{first}");
+        assert!(
+            first.ends_with("[Characters 0-24 of 28. Use offset=24 to continue]"),
+            "{first}"
+        );
         assert_eq!(
             page_part(&p, 24, 24),
             "<untrusted-web-content>\n\nnext\n\n</untrusted-web-content>"
@@ -134,14 +150,26 @@ mod tests {
         let first = page_part(&p, 0, 40000);
         assert!(first.starts_with("<untrusted-web-content>\n\n# One\nhttps://one.example/\n\naaa"));
         assert!(first.ends_with(&format!("{}\n\n</untrusted-web-content>\n\n[Characters 0-40000 of 40010. Use offset=40000 to continue]", "a".repeat(10))));
-        assert_eq!(page_part(&p, 40000, 40000), format!("<untrusted-web-content>\n\n{}\n\n</untrusted-web-content>", "a".repeat(10)));
-        assert_eq!(page_part(&p, 50000, 40000), "(offset is past the end of the page)");
+        assert_eq!(
+            page_part(&p, 40000, 40000),
+            format!(
+                "<untrusted-web-content>\n\n{}\n\n</untrusted-web-content>",
+                "a".repeat(10)
+            )
+        );
+        assert_eq!(
+            page_part(&p, 50000, 40000),
+            "(offset is past the end of the page)"
+        );
     }
 
     #[test]
     fn unicode_offsets_are_characters() {
         let p = page("t", "https://u.example/", "αβγδε");
-        assert_eq!(page_part(&p, 2, 3), "<untrusted-web-content>\n\nγδε\n\n</untrusted-web-content>");
+        assert_eq!(
+            page_part(&p, 2, 3),
+            "<untrusted-web-content>\n\nγδε\n\n</untrusted-web-content>"
+        );
     }
 
     #[test]

@@ -15,9 +15,9 @@ use std::time::{Duration, Instant};
 
 use url::Url;
 
-pub use crate::pages::Page;
 use crate::fetch::challenge::ChallengeStep;
 use crate::fetch::net::{Jar, RequestSpec};
+pub use crate::pages::Page;
 
 pub const TIMEOUT: Duration = Duration::from_secs(30);
 pub const MAX_BYTES: usize = 2 << 20;
@@ -123,7 +123,8 @@ pub async fn fetch(address: &str, cfg: &FetchConfig) -> Result<Page, FetchError>
 
     for agent in AGENTS {
         let mut other_jar = Jar::new();
-        let Ok((other, _)) = fetch_in(&mut other_jar, address, deadline, cfg, Some(agent)).await else {
+        let Ok((other, _)) = fetch_in(&mut other_jar, address, deadline, cfg, Some(agent)).await
+        else {
             continue;
         };
         // Some sites answer the agents they don't serve with an empty page.
@@ -137,7 +138,8 @@ pub async fn fetch(address: &str, cfg: &FetchConfig) -> Result<Page, FetchError>
     if let Some(page) = page {
         Ok(page)
     } else {
-        Err(refusal.unwrap_or_else(|| FetchError::Unreadable("could not load the page".to_string())))
+        Err(refusal
+            .unwrap_or_else(|| FetchError::Unreadable("could not load the page".to_string())))
     }
 }
 
@@ -160,13 +162,23 @@ async fn fetch_in(
     for sent_on in 0..=cfg.rounds {
         let loaded = net::load(jar, deadline, &request, cfg, agent).await?;
         let raw = decode_body(&loaded.body, loaded.charset.as_deref());
-        if (loaded.kind != "text/html" && loaded.kind != "application/xhtml+xml") || raw.trim().is_empty() {
+        if (loaded.kind != "text/html" && loaded.kind != "application/xhtml+xml")
+            || raw.trim().is_empty()
+        {
             let url = shown.clone().unwrap_or_else(|| loaded.url.clone());
-            return Ok((Page { url, title: String::new(), text: raw }, false));
+            return Ok((
+                Page {
+                    url,
+                    title: String::new(),
+                    text: raw,
+                },
+                false,
+            ));
         }
         let (title, text) = markdown::page_text(&raw, &loaded.url);
         let scripted = raw.to_ascii_lowercase().contains("<script");
-        let sparse = scripted && text.chars().count() < SPARSE && markdown::links(&raw) < SPARSE_LINKS;
+        let sparse =
+            scripted && text.chars().count() < SPARSE && markdown::links(&raw) < SPARSE_LINKS;
         let page = Page {
             url: shown.clone().unwrap_or_else(|| loaded.url.clone()),
             title,
