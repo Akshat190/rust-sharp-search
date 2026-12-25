@@ -30,12 +30,21 @@ pub struct SearchConfig {
 }
 
 impl SearchConfig {
+    /// Configuration from the environment only (`SEARXNG_URL`).
     pub fn from_env() -> Self {
+        Self::from_sources(std::env::var("SEARXNG_URL").ok(), None)
+    }
+
+    /// Configuration from the environment value and an optional CLI value. A non-empty CLI value
+    /// wins; whitespace is trimmed and trailing slashes are removed.
+    pub fn from_sources(env_value: Option<String>, cli_value: Option<String>) -> Self {
+        let clean = |value: Option<String>| {
+            value
+                .map(|v| v.trim().trim_end_matches('/').to_string())
+                .filter(|v| !v.is_empty())
+        };
         Self {
-            searxng_url: std::env::var("SEARXNG_URL")
-                .ok()
-                .map(|s| s.trim().to_string())
-                .filter(|s| !s.is_empty()),
+            searxng_url: clean(cli_value).or_else(|| clean(env_value)),
         }
     }
 }
@@ -772,6 +781,31 @@ mod tests {
         let titles: Vec<&str> = merged.iter().map(|m| m.title.as_str()).collect();
         // Round robin: A (rank 0, engine 1), A2 deduped, B (rank 1, engine 1), D (rank 1, engine 2), C.
         assert_eq!(titles, vec!["A", "B", "D", "C"]);
+    }
+
+    #[test]
+    fn search_config_precedence() {
+        let none = SearchConfig::from_sources(None, None);
+        assert_eq!(none.searxng_url, None);
+
+        let env = SearchConfig::from_sources(Some(" http://env.example:8888/ ".into()), None);
+        assert_eq!(env.searxng_url.as_deref(), Some("http://env.example:8888"));
+
+        let cli = SearchConfig::from_sources(
+            Some("http://env.example:8888".into()),
+            Some("https://cli.example/".into()),
+        );
+        assert_eq!(cli.searxng_url.as_deref(), Some("https://cli.example"));
+
+        let blank_cli =
+            SearchConfig::from_sources(Some("http://env.example:8888".into()), Some("   ".into()));
+        assert_eq!(
+            blank_cli.searxng_url.as_deref(),
+            Some("http://env.example:8888")
+        );
+
+        let blank_env = SearchConfig::from_sources(Some("  ".into()), None);
+        assert_eq!(blank_env.searxng_url, None);
     }
 
     #[test]

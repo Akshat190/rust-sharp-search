@@ -8,6 +8,10 @@ All notable changes to Sharp Search are documented here. The format follows
 
 ### Added
 
+- `--searxng-url <URL>`: use a SearXNG instance for `search` without setting `SEARXNG_URL`
+  (the flag wins over the environment variable, values are validated as http(s) URLs and trailing
+  slashes are trimmed).
+
 - `--port <PORT>`: choose the port for Streamable HTTP (`sharp-search --http --port 9000`, default 8080);
   invalid or missing values exit with code 2. Includes unit tests for the CLI parser.
 
