@@ -78,7 +78,7 @@
     <text class="rowlabel" x="126" y="506" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500">Playwright MCP</text>
     <rect class="bar" x="136" y="492" width="16" height="18" rx="5"/>
     <text class="val" x="159" y="506" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="11.5" font-weight="700">9%</text>
-  <text class="foot" x="32" y="546" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="10.5">Belluxx/sharp-search README. Exa is hosted; Scrapling stealth, mcp-searxng,</text>
+  <text class="foot" x="32" y="546" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="10.5">Original sharp-search README. Exa is hosted; Scrapling stealth, mcp-searxng,</text>
   <text class="foot" x="32" y="562" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="10.5">wigolo and Playwright MCP use a headless browser. Sharp Search is separate.</text>
 
   <text class="label" x="32" y="626" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="10" font-weight="700" letter-spacing="1">SHARP SEARCH · MEASURED IN THIS REPO</text>

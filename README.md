@@ -16,8 +16,8 @@
 clean Markdown** — including pages that block bots. No Docker, no headless browser, no Python, no
 Node.js/Deno, no API keys. Just one ~11 MB executable.
 
-> A Rust reimplementation of [Belluxx/sharp-search](https://github.com/Belluxx/sharp-search), with a
-> built-in search fan-out, an embedded QuickJS bot-check sandbox and zero-config installs.
+> A Rust reimplementation of the original sharp-search project, with a built-in search fan-out, an
+> embedded QuickJS bot-check sandbox and zero-config installs.
 
 <p align="center"><a href="#install">Install</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#how-it-works">How it works</a> · <a href="#contributing">Contributing</a></p>
 
@@ -57,8 +57,8 @@ Node.js/Deno, no API keys. Just one ~11 MB executable.
   <img src="docs/bench.svg" width="100%" alt="Benchmarks: upstream comparison chart (Exa 69%, sharp-search 66%, Scrapling stealth 48%, mcp-searxng 38%, Scrapling HTTP 33%, wigolo 31%, DuckDuckGo MCP 23%, Fetch MCP 16%, open-webSearch 13%, Claude Code 13%, Playwright MCP 9% of 64 bot-protected pages) and Sharp Search measurements: 35/61 bot-protected pages (57%), 29/30 search top-5 hits (97%), 0.69 s median search, 0.42 s median fetch, 24 MB peak working set, 11 MB binary, 925 characters of tool schema, 0 runtime dependencies.">
 </picture>
 
-**Upstream comparison** (published in the [Belluxx/sharp-search README](https://github.com/Belluxx/sharp-search);
-64 pages behind 11 bot-detection systems, higher is better):
+**Upstream comparison** (published in the original sharp-search README; 64 pages behind 11
+bot-detection systems, higher is better):
 
 | Server | Bot-protected pages fetched | Median fetch | Median search | Peak memory | Tool definitions |
 |---|---:|---:|---:|---:|---:|
@@ -369,7 +369,7 @@ rust-sharp-search/
 
 ## Credits and license
 
-- Built on the ideas and benchmark methodology of [Belluxx/sharp-search](https://github.com/Belluxx/sharp-search) (MIT).
+- Built on the ideas and benchmark methodology of the original sharp-search project (MIT).
 - TLS impersonation by [wreq](https://github.com/0x676e67/wreq) / [btls](https://github.com/0x676e67/btls) (BoringSSL).
 - HTML parsing by [html5ever](https://github.com/servo/html5ever) / [scraper](https://github.com/rust-scraper/scraper).
 - Embedded JavaScript via [rquickjs](https://github.com/DelSkayn/rquickjs) (QuickJS-NG) and [linkedom](https://github.com/WebReflection/linkedom).
