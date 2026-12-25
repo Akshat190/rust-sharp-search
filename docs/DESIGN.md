@@ -4,7 +4,7 @@ Status: implemented. Derived from the plan agreed on 2026-12-25.
 
 ## Goal
 
-Reimplement [sharp-search](https://github.com/Belluxx/sharp-search) as **one self-contained binary**
+Reimplement the original sharp-search project as **one self-contained binary**
 with no Docker, no Python, no SearXNG service, no Node/Deno runtime and no API keys:
 
 - MCP server exposing two read-only tools: `search` and `fetch`.

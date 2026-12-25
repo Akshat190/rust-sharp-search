@@ -33,7 +33,7 @@ Every task below is done and verified unless marked. See the end for the verific
 - [x] `.github/workflows/ci.yml` (Linux + Windows tests)
 - [x] `.github/workflows/release.yml` (5-platform release build, GitHub Release, npm publish when `NPM_TOKEN` set)
 - [x] Optional `Dockerfile`
-- [x] `README.md`, `docs/DESIGN.md`, `LICENSE` (MIT, credit to Belluxx/sharp-search)
+- [x] `README.md`, `docs/DESIGN.md`, `LICENSE` (MIT, credit to the original sharp-search project)
 
 ## Phase 5 — Parity verification
 - [x] `cargo test`: 44 unit + 11 integration tests pass
@@ -91,7 +91,7 @@ Every task below is done and verified unless marked. See the end for the verific
 
 - [x] Repository: https://github.com/Akshat190/rust-sharp-search (remote `origin`, default branch `main`)
 - [x] Branch model: `main` = stable; `dev` = integration branch, PRs target `dev` (documented in CONTRIBUTING.md)
-- [x] Brand unified as **Sharp Search** (binary / crate / npm packages remain `sharp-search`); upstream credit to Belluxx/sharp-search kept
+- [x] Brand unified as **Sharp Search** (binary / crate / npm packages remain `sharp-search`); upstream credit to the original sharp-search project kept
 - [x] Links, badges, install scripts, package metadata, docs images and social card updated to the new repository
 - [x] Added Dependabot config, `dev` branch CI triggers, branch model docs, star CTA and H1 on the README
 - [x] Social card PNG regenerated from the updated SVG; SVG deliverables re-rendered and inspected

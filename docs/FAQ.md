@@ -13,10 +13,10 @@ exposes two read-only tools to AI agents: `search` (web search) and `fetch` (rea
 Markdown). It reads pages behind bot checks without a headless browser, Docker, Python, Node.js,
 SearXNG, or API keys.
 
-### How does it relate to Belluxx/sharp-search?
+### How does it relate to the original sharp-search?
 
-Sharp Search is an independent Rust reimplementation of
-[Belluxx/sharp-search](https://github.com/Belluxx/sharp-search) (MIT). It follows the original's
+Sharp Search is an independent Rust reimplementation of the original
+sharp-search project (MIT). It follows the original's
 tool behaviour and output format while replacing the Python/SearXNG/Deno stack with one binary:
 `wreq` for Safari TLS impersonation, an embedded QuickJS + linkedom sandbox for JavaScript bot
 checks, built-in search engines, and html5ever for Markdown conversion. The benchmark section in
