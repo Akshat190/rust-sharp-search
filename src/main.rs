@@ -22,8 +22,7 @@ use sharp_search::search::SearchConfig;
 const USAGE: &str =
     "sharp-search — web search and page fetching MCP server. One binary, no browser, no Docker.
 
-Usage: sharp-search [--http] [--port <PORT>] [--no-fallbacks]
-
+Usage: sharp-search [--http] [--port <PORT>] [--no-fallbacks] [--searxng-url <URL>]
 Options:
   --http               Serve MCP over Streamable HTTP at http://0.0.0.0:<PORT>/mcp (default: stdio)
   --port <PORT>        Port for the HTTP transport (default: 8080)
