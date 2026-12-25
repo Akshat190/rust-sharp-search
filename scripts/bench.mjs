@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Live MCP benchmark for Sharp Search: search hit rate, search latency and fetch latency.
-// Usage: node scripts/bench.mjs [path-to-sharp-search-binary] [--json]
+// Live MCP benchmark for Sharpsight: search hit rate, search latency and fetch latency.
+// Usage: node scripts/bench.mjs [path-to-sharpsight-binary] [--json]
 // Exits after printing a Markdown-friendly summary. Requires network access.
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 
 const args = process.argv.slice(2);
 const jsonOut = args.includes("--json");
-const exe = resolve(args.find((a) => !a.startsWith("--")) || "dist/sharp-search-x86_64-pc-windows-msvc.exe");
+const exe = resolve(args.find((a) => !a.startsWith("--")) || "dist/sharpsight-x86_64-pc-windows-msvc.exe");
 if (!existsSync(exe)) {
   console.error("Binary not found: " + exe + " (pass the path as the first argument)");
   process.exit(2);
@@ -141,7 +141,7 @@ try {
   };
   if (jsonOut) console.log(JSON.stringify(summary, null, 2));
   else {
-    console.log("Sharp Search live benchmark (" + exe + ")");
+    console.log("Sharpsight live benchmark (" + exe + ")");
     console.log("  search top-" + TOP + " hits: " + summary.searchHits + " (" + summary.searchHitPercent + "%)");
     console.log("  median search latency: " + summary.medianSearchMs + " ms");
     console.log("  median fetch latency:  " + summary.medianFetchMs + " ms (" + summary.fetchOk + " pages fetched)");

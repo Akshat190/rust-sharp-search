@@ -14,7 +14,7 @@
 
 <!-- Commands or manual checks you ran. Example:
 - `cargo test`
-- `./scripts/check-mcp.ps1 -Exe .\target\release\sharp-search.exe`
+- `./scripts/check-mcp.ps1 -Exe .\target\release\sharpsight.exe`
 - fetched https://example.com on Windows 11
 -->
 

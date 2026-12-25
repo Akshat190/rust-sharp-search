@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use futures_util::stream::{self, StreamExt};
-use sharp_search::fetch::{FetchConfig, fetch};
+use sharpsight::fetch::{FetchConfig, fetch};
 
 const WORKERS: usize = 5;
 const MAX_REASON: usize = 76;

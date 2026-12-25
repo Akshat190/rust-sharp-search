@@ -1,10 +1,17 @@
 # Changelog
 
-All notable changes to Sharp Search are documented here. The format follows
+All notable changes to Sharpsight are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+
+- **Project renamed to Sharpsight.** The binary, crate, npm packages and platform packages are now
+  `sharpsight` and `@sharpsight/<os>-<arch>`, environment variables use the `SHARPSIGHT_*` prefix
+  (for example `SHARPSIGHT_DEBUG`), release assets are `sharpsight-<target>`, and the repository moved
+  to https://github.com/Akshat190/sharpsight. Doc images, install scripts and workflows were updated.
 
 ### Documentation
 
@@ -17,7 +24,7 @@ All notable changes to Sharp Search are documented here. The format follows
   (the flag wins over the environment variable, values are validated as http(s) URLs and trailing
   slashes are trimmed).
 
-- `--port <PORT>`: choose the port for Streamable HTTP (`sharp-search --http --port 9000`, default 8080);
+- `--port <PORT>`: choose the port for Streamable HTTP (`sharpsight --http --port 9000`, default 8080);
   invalid or missing values exit with code 2. Includes unit tests for the CLI parser.
 
 ## [0.1.0] - 2026-12-25
@@ -44,8 +51,8 @@ First public release: a single-binary Rust MCP server for web search and page fe
 - Live bot-detection benchmark (`cargo run --release --bin bots`) and live search/fetch benchmark
   (`scripts/bench.mjs`).
 - Offline test suite (`cargo test`): 44 unit + 11 integration tests, including a local mock site.
-- Distribution without Docker: 5-platform release workflow, npm wrapper `sharp-search` with
-  per-platform `@sharp-search/<os>-<arch>` packages, `install.ps1` / `install.sh`, optional Dockerfile.
+- Distribution without Docker: 5-platform release workflow, npm wrapper `sharpsight` with
+  per-platform `@sharpsight/<os>-<arch>` packages, `install.ps1` / `install.sh`, optional Dockerfile.
 - Project docs and images: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG,
   docs/DESIGN.md, docs/PLAN.md, banner, how-it-works diagram, benchmark chart (desktop + stacked)
   and social card (SVG + PNG).

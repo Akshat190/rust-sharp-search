@@ -1,0 +1,27 @@
+{
+  "name": "sharpsight",
+  "version": "0.1.0",
+  "description": "Web search and page fetching MCP server that passes bot checks. No Docker, no browser, no API keys.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Akshat190/sharpsight"
+  },
+  "bin": {
+    "sharpsight": "bin/sharpsight.js"
+  },
+  "files": [
+    "bin/sharpsight.js",
+    "README.md"
+  ],
+  "optionalDependencies": {
+    "@sharpsight/win32-x64": "0.1.0",
+    "@sharpsight/linux-x64": "0.1.0",
+    "@sharpsight/linux-arm64": "0.1.0",
+    "@sharpsight/darwin-x64": "0.1.0",
+    "@sharpsight/darwin-arm64": "0.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

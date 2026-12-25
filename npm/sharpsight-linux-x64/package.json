@@ -1,11 +1,11 @@
 {
-  "name": "@sharp-search/linux-x64",
+  "name": "@sharpsight/linux-x64",
   "version": "0.1.0",
-  "description": "Prebuilt sharp-search binary for linux-x64",
+  "description": "Prebuilt sharpsight binary for linux-x64",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Akshat190/rust-sharp-search"
+    "url": "https://github.com/Akshat190/sharpsight"
   },
   "os": [
     "linux"
@@ -14,7 +14,7 @@
     "x64"
   ],
   "files": [
-    "bin/sharp-search"
+    "bin/sharpsight"
   ],
   "preferUnplugged": true
 }

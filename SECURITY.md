@@ -1,6 +1,6 @@
 # Security policy
 
-Sharp Search fetches arbitrary URLs and executes untrusted page scripts (in a sandbox) on a
+Sharpsight fetches arbitrary URLs and executes untrusted page scripts (in a sandbox) on a
 user's machine, so security reports are very welcome.
 
 ## Reporting a vulnerability

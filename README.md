@@ -1,17 +1,17 @@
-<p align="center"><img src="docs/banner.svg" alt="Sharp Search. Passes bot checks. One binary. No browser. No Docker." width="100%"></p>
+<p align="center"><img src="docs/banner.svg" alt="Sharpsight. Passes bot checks. One binary. No browser. No Docker." width="100%"></p>
 
-<h1 align="center">Sharp Search</h1>
+<h1 align="center">Sharpsight</h1>
 <p align="center"><strong>Web search + bot-check-proof page fetching for any AI agent — in one Rust binary.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/Akshat190/rust-sharp-search/actions/workflows/ci.yml"><img src="https://github.com/Akshat190/rust-sharp-search/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/Akshat190/sharpsight/actions/workflows/ci.yml"><img src="https://github.com/Akshat190/sharpsight/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="Cargo.toml"><img src="https://img.shields.io/badge/rust-1.100%2B-orange.svg" alt="Rust 1.100+"></a>
-  <a href="https://www.npmjs.com/package/sharp-search"><img src="https://img.shields.io/npm/v/sharp-search.svg" alt="npm"></a>
+  <a href="https://www.npmjs.com/package/sharpsight"><img src="https://img.shields.io/npm/v/sharpsight.svg" alt="npm"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome"></a>
 </p>
 
-**Sharp Search** is a single Rust binary that gives any AI agent two tools over
+**Sharpsight** is a single Rust binary that gives any AI agent two tools over
 [Model Context Protocol](https://modelcontextprotocol.io): **search the web** and **fetch any page as
 clean Markdown** — including pages that block bots. No Docker, no headless browser, no Python, no
 Node.js/Deno, no API keys. Just one ~11 MB executable.
@@ -21,11 +21,11 @@ Node.js/Deno, no API keys. Just one ~11 MB executable.
 
 <p align="center"><a href="#install">Install</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#how-it-works">How it works</a> · <a href="#contributing">Contributing</a></p>
 
-<p align="center">If Sharp Search saves you time, please <a href="https://github.com/Akshat190/rust-sharp-search">give it a ⭐</a> — it helps other people find it. Contributions of every size are welcome!</p>
+<p align="center">If Sharpsight saves you time, please <a href="https://github.com/Akshat190/sharpsight">give it a ⭐</a> — it helps other people find it. Contributions of every size are welcome!</p>
 
 ## Contents
 
-- [Why Sharp Search](#why-sharp-search)
+- [Why Sharpsight](#why-sharpsight)
 - [Benchmarks](#benchmarks)
 - [How it works](#how-it-works)
 - [Install](#install)
@@ -38,7 +38,7 @@ Node.js/Deno, no API keys. Just one ~11 MB executable.
 - [Project layout](#project-layout)
 - [Credits and license](#credits-and-license)
 
-## Why Sharp Search
+## Why Sharpsight
 
 | | |
 |---|---|
@@ -54,7 +54,7 @@ Node.js/Deno, no API keys. Just one ~11 MB executable.
 
 <picture>
   <source media="(max-width: 767px)" srcset="docs/bench-stacked.svg">
-  <img src="docs/bench.svg" width="100%" alt="Benchmarks: upstream comparison chart (Exa 69%, sharp-search 66%, Scrapling stealth 48%, mcp-searxng 38%, Scrapling HTTP 33%, wigolo 31%, DuckDuckGo MCP 23%, Fetch MCP 16%, open-webSearch 13%, Claude Code 13%, Playwright MCP 9% of 64 bot-protected pages) and Sharp Search measurements: 35/61 bot-protected pages (57%), 29/30 search top-5 hits (97%), 0.69 s median search, 0.42 s median fetch, 24 MB peak working set, 11 MB binary, 925 characters of tool schema, 0 runtime dependencies.">
+  <img src="docs/bench.svg" width="100%" alt="Benchmarks: upstream comparison chart (Exa 69%, sharp-search 66%, Scrapling stealth 48%, mcp-searxng 38%, Scrapling HTTP 33%, wigolo 31%, DuckDuckGo MCP 23%, Fetch MCP 16%, open-webSearch 13%, Claude Code 13%, Playwright MCP 9% of 64 bot-protected pages) and Sharpsight measurements: 35/61 bot-protected pages (57%), 29/30 search top-5 hits (97%), 0.69 s median search, 0.42 s median fetch, 24 MB peak working set, 11 MB binary, 925 characters of tool schema, 0 runtime dependencies.">
 </picture>
 
 **Upstream comparison** (published in the original sharp-search README; 64 pages behind 11
@@ -74,7 +74,7 @@ bot-detection systems, higher is better):
 | Claude Code <sub>built-in</sub> | 8/64 (13%) | 2.18 s | 5.49 s | – | 2,024 chars |
 | Playwright MCP <sub>browser</sub> | 6/64 (9%) | 0.82 s | – | 773 MB | 22,260 chars |
 
-**Sharp Search, measured in this repo** (Windows x64 release binary, 2026-12-25; reproduce with
+**Sharpsight, measured in this repo** (Windows x64 release binary, 2026-12-25; reproduce with
 the commands below):
 
 | Metric | Result | How it was measured |
@@ -84,7 +84,7 @@ the commands below):
 | Median search latency | **0.69 s** (685 ms) | same script, 30 live searches |
 | Median fetch latency | **0.42 s** (419 ms) | same script, 9 pages attempted, 8 fetched (Stack Overflow answered 403 on this IP) |
 | Peak working set | **24 MB** | Windows `PeakWorkingSet64`, release HTTP server, 5 mixed search + fetch calls (including Reddit and an Anubis page) |
-| Binary size | **11.0 MB** | `sharp-search.exe`, Windows x64 MSVC, LTO, stripped |
+| Binary size | **11.0 MB** | `sharpsight.exe`, Windows x64 MSVC, LTO, stripped |
 | Tool schema | **925 characters** | both tools, `tools/list` response |
 | Runtime dependencies | **0** | no Docker, Python, Node, Deno, SearXNG service, browser or API keys |
 
@@ -93,18 +93,18 @@ Reproduce:
 ```sh
 cargo test                                     # offline: protocol, search, markdown, sandbox, SSRF, mock site
 cargo run --release --bin bots                 # live bot-detection benchmark (61 sites, ~3 min)
-node scripts/bench.mjs <path-to-sharp-search>  # live search hit-rate + latency benchmark (30 queries)
+node scripts/bench.mjs <path-to-sharpsight>  # live search hit-rate + latency benchmark (30 queries)
 ```
 
 > **Fair comparison note:** bot scores and latencies depend on the network's IP reputation, the
 > machine and the date. The upstream numbers were measured by the original author on their network;
-> the Sharp Search numbers are separate runs on a different network and are not directly
-> comparable. Per bot system, Sharp Search matched the original on Akamai (7/8), PerimeterX
+> the Sharpsight numbers are separate runs on a different network and are not directly
+> comparable. Per bot system, Sharpsight matched the original on Akamai (7/8), PerimeterX
 > (6/6), AWS WAF (3/3) and Anubis (3/3), while Cloudflare and DataDome scored lower on this IP.
 
 ## How it works
 
-<img src="docs/how-it-works.svg" width="100%" alt="Architecture of Sharp Search: an MCP client calls search and fetch on one Rust binary. search fans out to DuckDuckGo, Bing and Wikipedia and merges results. fetch goes through an SSRF guard, the wreq Safari profile, a QuickJS + linkedom sandbox that solves JavaScript bot checks offline, link-preview agent fallbacks, and an html5ever HTML-to-Markdown converter; output is chunked Markdown wrapped in untrusted-web-content.">
+<img src="docs/how-it-works.svg" width="100%" alt="Architecture of Sharpsight: an MCP client calls search and fetch on one Rust binary. search fans out to DuckDuckGo, Bing and Wikipedia and merges results. fetch goes through an SSRF guard, the wreq Safari profile, a QuickJS + linkedom sandbox that solves JavaScript bot checks offline, link-preview agent fallbacks, and an html5ever HTML-to-Markdown converter; output is chunked Markdown wrapped in untrusted-web-content.">
 
 - **`search`** asks DuckDuckGo (HTML, with a lite fallback), Bing and Wikipedia at the same time,
   merges the results round-robin and removes duplicates. Set `SEARXNG_URL` (or pass `--searxng-url <URL>`)
@@ -128,33 +128,33 @@ node scripts/bench.mjs <path-to-sharp-search>  # live search hit-rate + latency 
 
 ### Prebuilt binary (recommended)
 
-Download the binary for your platform from [Releases](https://github.com/Akshat190/rust-sharp-search/releases)
+Download the binary for your platform from [Releases](https://github.com/Akshat190/sharpsight/releases)
 and put it on your `PATH`:
 
 | Platform | Asset |
 |---|---|
-| Windows x64 | `sharp-search-x86_64-pc-windows-msvc.exe` |
-| Linux x64 | `sharp-search-x86_64-unknown-linux-gnu` |
-| Linux arm64 | `sharp-search-aarch64-unknown-linux-gnu` |
-| macOS x64 | `sharp-search-x86_64-apple-darwin` |
-| macOS arm64 | `sharp-search-aarch64-apple-darwin` |
+| Windows x64 | `sharpsight-x86_64-pc-windows-msvc.exe` |
+| Linux x64 | `sharpsight-x86_64-unknown-linux-gnu` |
+| Linux arm64 | `sharpsight-aarch64-unknown-linux-gnu` |
+| macOS x64 | `sharpsight-x86_64-apple-darwin` |
+| macOS arm64 | `sharpsight-aarch64-apple-darwin` |
 
 Or use the install script:
 
 ```powershell
 # Windows (PowerShell)
-irm https://raw.githubusercontent.com/Akshat190/rust-sharp-search/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/Akshat190/sharpsight/main/scripts/install.ps1 | iex
 ```
 
 ```sh
 # Linux / macOS
-curl -LsSf https://raw.githubusercontent.com/Akshat190/rust-sharp-search/main/scripts/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/Akshat190/sharpsight/main/scripts/install.sh | sh
 ```
 
 ### npm / npx (nothing to install globally)
 
 ```sh
-npx -y sharp-search
+npx -y sharpsight
 ```
 
 The npm wrapper picks the prebuilt binary for your OS/CPU from optional dependencies, the same
@@ -163,7 +163,7 @@ pattern esbuild uses.
 ### Cargo
 
 ```sh
-cargo install --git https://github.com/Akshat190/rust-sharp-search --locked
+cargo install --git https://github.com/Akshat190/sharpsight --locked
 ```
 
 Requires Rust 1.100+, CMake, Perl, NASM (Windows) and libclang. See [Building from source](#building-from-source).
@@ -173,8 +173,8 @@ Requires Rust 1.100+, CMake, Perl, NASM (Windows) and libclang. See [Building fr
 The binary needs no container, but an image is provided for people who want one:
 
 ```sh
-docker build -t sharp-search .
-docker run -i --rm sharp-search
+docker build -t sharpsight .
+docker run -i --rm sharpsight
 ```
 
 ## Connect your MCP client
@@ -182,14 +182,14 @@ docker run -i --rm sharp-search
 **Claude Code**
 
 ```sh
-claude mcp add -s user sharp-search -- sharp-search
-# or without installing:  claude mcp add -s user sharp-search -- npx -y sharp-search
+claude mcp add -s user sharpsight -- sharpsight
+# or without installing:  claude mcp add -s user sharpsight -- npx -y sharpsight
 ```
 
 **Codex**
 
 ```sh
-codex mcp add sharp-search -- sharp-search
+codex mcp add sharpsight -- sharpsight
 ```
 
 **Cursor / VS Code / generic MCP client**
@@ -197,7 +197,7 @@ codex mcp add sharp-search -- sharp-search
 ```json
 {
   "mcpServers": {
-    "sharp-search": { "command": "sharp-search", "args": [] }
+    "sharpsight": { "command": "sharpsight", "args": [] }
   }
 }
 ```
@@ -205,14 +205,14 @@ codex mcp add sharp-search -- sharp-search
 **Streamable HTTP**
 
 ```sh
-sharp-search --http              # POST http://127.0.0.1:8080/mcp
-sharp-search --http --port 9000  # POST http://127.0.0.1:9000/mcp
+sharpsight --http              # POST http://127.0.0.1:8080/mcp
+sharpsight --http --port 9000  # POST http://127.0.0.1:9000/mcp
 ```
 
 Try it from a terminal:
 
 ```sh
-echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fetch","arguments":{"url":"https://example.com/"}}}' | sharp-search
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fetch","arguments":{"url":"https://example.com/"}}}' | sharpsight
 ```
 
 ## Tools and configuration
@@ -231,7 +231,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fetch","ar
 | `-V`, `--version` | Print the version |
 | `-h`, `--help` | Print usage |
 | `SEARXNG_URL` | Use this SearXNG base URL for `search` instead of the built-in engines |
-| `SHARP_SEARCH_DEBUG` | Print bot-check sandbox diagnostics to stderr |
+| `SHARPSIGHT_DEBUG` | Print bot-check sandbox diagnostics to stderr |
 
 Errors are returned as normal MCP tool results with `isError: true` — for example
 `The query is empty`, `"!!" shortcuts are not supported. Remove "!!" from the query`,
@@ -259,9 +259,9 @@ Prerequisites:
 - Linux: `sudo apt-get install cmake nasm perl clang libclang-dev pkg-config`
 
 ```sh
-git clone https://github.com/Akshat190/rust-sharp-search
-cd rust-sharp-search
-cargo build --release --bin sharp-search   # first build compiles BoringSSL, ~5–10 min
+git clone https://github.com/Akshat190/sharpsight
+cd sharpsight
+cargo build --release --bin sharpsight   # first build compiles BoringSSL, ~5–10 min
 cargo test                                 # offline unit + mock-site integration tests
 ```
 
@@ -289,9 +289,9 @@ Other useful commands:
 
 ```sh
 cargo run --release --bin bots                 # live bot-detection benchmark (61 sites)
-node scripts/bench.mjs target/release/sharp-search   # live search + fetch benchmark
-./scripts/check-mcp.sh ./target/release/sharp-search  # stdio + HTTP smoke test (Linux/macOS, needs curl)
-./scripts/check-mcp.ps1 -Exe .\target\release\sharp-search.exe   # stdio smoke test (Windows)
+node scripts/bench.mjs target/release/sharpsight   # live search + fetch benchmark
+./scripts/check-mcp.sh ./target/release/sharpsight  # stdio + HTTP smoke test (Linux/macOS, needs curl)
+./scripts/check-mcp.ps1 -Exe .\target\release\sharpsight.exe   # stdio smoke test (Windows)
 node scripts/stage-npm.mjs dist                # stage npm packages from release artifacts
 ```
 
@@ -342,7 +342,7 @@ the build checklist and verification log are in [docs/PLAN.md](docs/PLAN.md).
 ## Project layout
 
 ```
-rust-sharp-search/
+sharpsight/
 ├── src/
 │   ├── main.rs            CLI entry point (runtime, transport selection)
 │   ├── cli.rs             Argument parsing: --http, --port, --no-fallbacks, --version, --help
@@ -375,5 +375,5 @@ rust-sharp-search/
 - Embedded JavaScript via [rquickjs](https://github.com/DelSkayn/rquickjs) (QuickJS-NG) and [linkedom](https://github.com/WebReflection/linkedom).
 - MCP protocol: [Model Context Protocol](https://modelcontextprotocol.io).
 
-[MIT](LICENSE) © Sharp Search contributors. If you build something on top of it, a link back is
+[MIT](LICENSE) © Sharpsight contributors. If you build something on top of it, a link back is
 appreciated but not required.

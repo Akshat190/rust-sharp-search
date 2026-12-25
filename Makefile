@@ -5,7 +5,7 @@ build:
 	cargo build
 
 release:
-	cargo build --release --bin sharp-search
+	cargo build --release --bin sharpsight
 
 test:
 	cargo test
@@ -19,11 +19,11 @@ bench-bots:
 
 # Live search hit-rate + latency benchmark (needs network and Node.js 18+).
 bench-search: release
-	node scripts/bench.mjs target/release/sharp-search
+	node scripts/bench.mjs target/release/sharpsight
 
 # End-to-end stdio + HTTP smoke test (Linux/macOS; needs curl).
 check: release
-	./scripts/check-mcp.sh ./target/release/sharp-search
+	./scripts/check-mcp.sh ./target/release/sharpsight
 
 # Rebuild the embedded bot-check bundle (needs Node.js 18+).
 bundle:

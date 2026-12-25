@@ -167,8 +167,8 @@ pub fn resolve_target(base: &str, address: &str) -> Option<String> {
 }
 
 fn debug_net(message: impl std::fmt::Display) {
-    if std::env::var_os("SHARP_SEARCH_DEBUG").is_some() {
-        eprintln!("sharp-search net: {message}");
+    if std::env::var_os("SHARPSIGHT_DEBUG").is_some() {
+        eprintln!("sharpsight net: {message}");
     }
 }
 
