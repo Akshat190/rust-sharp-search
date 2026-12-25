@@ -6,6 +6,21 @@ All notable changes to Sharpsight are documented here. The format follows
 
 ## [Unreleased]
 
+### Benchmarks (this network, Windows x64 release)
+
+- `bots`: **38/61 (62%)** in the latest run with the new fallbacks (33–35/61 in earlier runs).
+- `scripts/bench.mjs`: **29/30** search top-5 hits (97%), median search **0.63 s**, median fetch **0.26 s**.
+
+### Added
+
+- **Stronger bot-check fallbacks:** after the Safari request, blocked or sparse pages are retried as
+  six link-preview user agents (Slackbot, iMessage, WhatsApp, Telegram, Discord, Facebook), reusing
+  the cookies collected from earlier attempts. If a page is still blocked or failed with an HTTP
+  error, Sharpsight reads the closest Internet Archive Wayback Machine snapshot and marks it with an
+  `> Archived copy from the Wayback Machine: <snapshot>` note. New `--no-archive` flag (and
+  `archive_fallback` config field) turns only the archive fallback off; `--no-fallbacks` disables all
+  fallbacks.
+
 ### Added
 
 - **Faster repeated searches:** search answers for identical query/limit pairs are cached in memory

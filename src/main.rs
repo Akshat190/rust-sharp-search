@@ -1,10 +1,11 @@
 //! Sharpsight — web search and page fetching MCP server. One binary, no browser, no Docker.
 //!
-//! Usage: sharpsight [--http] [--port <PORT>] [--no-fallbacks] [--searxng-url <URL>]
+//! Usage: sharpsight [--http] [--port <PORT>] [--no-fallbacks] [--no-archive] [--searxng-url <URL>]
 //!   --http             MCP Streamable HTTP (default port 8080) instead of stdio
 //!   --port <PORT>      Port for --http (default 8080)
 //!   --searxng-url <URL>  Query this SearXNG instance for search (overrides SEARXNG_URL)
 //!   --no-fallbacks     fetch a blocked page once as Safari; don't retry with link-preview agents
+//!   --no-archive       don't fall back to an Internet Archive snapshot for blocked pages
 //!   --version, -V      print the version
 //!   --help, -h         print this help
 //!
@@ -22,12 +23,13 @@ use sharpsight::search::SearchConfig;
 const USAGE: &str =
     "sharpsight — web search and page fetching MCP server. One binary, no browser, no Docker.
 
-Usage: sharpsight [--http] [--port <PORT>] [--no-fallbacks] [--searxng-url <URL>]
+Usage: sharpsight [--http] [--port <PORT>] [--no-fallbacks] [--no-archive] [--searxng-url <URL>]
 Options:
   --http               Serve MCP over Streamable HTTP at http://0.0.0.0:<PORT>/mcp (default: stdio)
   --port <PORT>        Port for the HTTP transport (default: 8080)
   --searxng-url <URL>  Query this SearXNG instance for search (overrides SEARXNG_URL)
   --no-fallbacks       Don't retry a blocked page as link-preview user agents
+  --no-archive         Don't fall back to Internet Archive snapshots for blocked pages
   -V, --version        Print version
   -h, --help           Print help
 
@@ -67,6 +69,7 @@ async fn run() -> ExitCode {
 
     let mut fetch_config = FetchConfig::default();
     fetch_config.fallbacks = cli.fallbacks;
+    fetch_config.archive_fallback = cli.archive_fallback;
     let search_config =
         SearchConfig::from_sources(std::env::var("SEARXNG_URL").ok(), cli.searxng_url.clone());
     let app = Arc::new(App::new(fetch_config, search_config));

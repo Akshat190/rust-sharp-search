@@ -246,6 +246,7 @@ fn handle_connection(mut stream: TcpStream, port: u16) -> std::io::Result<()> {
 fn cfg(_site: &Site) -> FetchConfig {
     FetchConfig {
         test_allowed_ip: Some("127.0.0.1".parse().unwrap()),
+        archive_fallback: false,
         ..FetchConfig::default()
     }
 }

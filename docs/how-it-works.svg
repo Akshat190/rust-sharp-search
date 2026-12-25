@@ -121,7 +121,7 @@
       <circle class="num" cx="466" cy="460" r="12"/>
       <text class="numt" x="466" y="464.5" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="13" font-weight="700">4</text>
       <text class="stept" x="490" y="465" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.2" font-weight="600">blocked or bot marker? retry as link-preview agents</text>
-      <text class="hint" x="1076" y="464.5" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Slackbot · iMessage</text>
+      <text class="hint" x="1076" y="464.5" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="11.5">link previews + Wayback archive</text>
   <line class="arr" x1="765" y1="482" x2="765" y2="489"/><path class="arrhead" d="M759.5 487 L765 496 L770.5 487 Z"/>
   
       <rect class="step" x="440" y="496" width="650" height="44" rx="10"/>

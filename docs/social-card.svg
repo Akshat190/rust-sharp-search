@@ -58,7 +58,7 @@
     <text class="mono" x="26" y="112" fill="#8b949e" font-size="15.5">$ npx -y sharpsight</text>
     <text class="mono" x="26" y="152" fill="#f85149" font-size="15.5">tools/call  search {"query": "rust docs"}</text>
     <text class="mono" x="26" y="182" fill="#58a6ff" font-size="15.5">tools/call  fetch  {"url": "https://…"}</text>
-    <text class="mono" x="26" y="210" fill="#3fb950" font-size="15">→ 35/61 bot pages · 29/30 search top-5 hits</text>
+    <text class="mono" x="26" y="210" fill="#3fb950" font-size="15">→ 38/61 bot pages · 29/30 search top-5 hits</text>
   </g>
 
   <!-- footer stats line -->
