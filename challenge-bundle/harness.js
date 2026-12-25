@@ -187,7 +187,11 @@ function collectFields(form) {
     if (tag === "input") {
       const type = String(el.getAttribute("type") || "text").toLowerCase();
       if (["submit", "button", "image", "reset", "file"].includes(type)) continue;
-      if ((type === "checkbox" || type === "radio") && !el.checked) continue;
+      const checked = (() => {
+        try { if (typeof el.checked === "boolean") return el.checked; } catch {}
+        return !!(el.hasAttribute && el.hasAttribute("checked"));
+      })();
+      if ((type === "checkbox" || type === "radio") && !checked) continue;
       fields.push([name, type === "checkbox" || type === "radio" ? (el.value || "on") : (el.value || "")]);
     } else if (tag === "select") {
       const opts = el.querySelectorAll("option");
@@ -211,7 +215,10 @@ function buildNavigation(form, submitter) {
   const target = resolveUrl(action, S.pageUrl);
   const enctype = String((submitter && submitter.getAttribute && submitter.getAttribute("formenctype")) || form.getAttribute("enctype") || "application/x-www-form-urlencoded").toLowerCase();
   const pairs = collectFields(form);
-  if (submitter && submitter.getAttribute && submitter.getAttribute("name")) pairs.push([submitter.getAttribute("name"), submitter.value || ""]);
+  if (submitter && submitter.getAttribute && submitter.getAttribute("name")) {
+    const submitValue = submitter.getAttribute("value") ?? submitter.value ?? "";
+    pairs.push([submitter.getAttribute("name"), String(submitValue)]);
+  }
   if (method === "get") {
     const q = encodeForm(pairs);
     if (!q) return navTo(target, "GET");
@@ -383,11 +390,29 @@ function installGlobals(document, lw) {
   const g = globalThis;
   const set = (k, v) => { try { Object.defineProperty(g, k, { value: v, writable: true, configurable: true }); } catch { try { g[k] = v; } catch {} } };
   const setOn = (o, k, v) => { try { Object.defineProperty(o, k, { value: v, writable: true, configurable: true }); } catch { try { o[k] = v; } catch {} } };
-  set("window", lw);
-  set("self", lw);
-  set("top", lw);
-  set("parent", lw);
-  set("frames", lw);
+  // window.location = "..." must navigate: wrap the window so location assignments hit navTo.
+  let windowProxy;
+  try {
+    windowProxy = new Proxy(lw, {
+      get(target, prop) {
+        if (prop === "location") return locationObj;
+        if (prop === "window" || prop === "self" || prop === "top" || prop === "parent" || prop === "frames") return windowProxy;
+        const value = target[prop];
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+      set(target, prop, value) {
+        if (prop === "location") { navTo(value); return true; }
+        try { target[prop] = value; } catch {}
+        return true;
+      },
+      has(target, prop) { return prop in target; },
+    });
+  } catch { windowProxy = lw; }
+  set("window", windowProxy);
+  set("self", windowProxy);
+  set("top", windowProxy);
+  set("parent", windowProxy);
+  set("frames", windowProxy);
   try { Object.defineProperty(lw, "location", { get() { return locationObj; }, set(v) { navTo(v); }, configurable: true }); } catch {}
   try { Object.defineProperty(lw, "document", { get() { return document; }, configurable: true }); } catch {}
   set("URL", URLShim);

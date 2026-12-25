@@ -395,4 +395,61 @@ mod tests {
         let body = r#"<html><body><nav>Menu</nav><main><p>Main content here</p></main><aside>Side</aside></body></html>"#;
         assert_eq!(page_text(body, "https://site.test/").1, "Main content here");
     }
+
+    #[test]
+    fn hidden_and_role_elements_are_dropped() {
+        let body = r#"<html><body><p hidden>Hidden attribute</p><p aria-hidden="true">Aria hidden</p><div role="navigation">Menu</div><div role="banner">Banner</div><p>Shown</p><nav>Nav tag</nav></body></html>"#;
+        assert_eq!(page_text(body, "https://site.test/").1, "Shown");
+    }
+
+    #[test]
+    fn article_wins_when_there_is_no_main() {
+        let body = r#"<html><body><header>Site header</header><article><h1>Post title</h1><p>This article has the bulk of the meaningful text on this page.</p></article><aside>Related links and other things</aside></body></html>"#;
+        let (title, text) = page_text(body, "https://site.test/");
+        assert_eq!(title, "");
+        assert_eq!(
+            text,
+            "# Post title\n\nThis article has the bulk of the meaningful text on this page."
+        );
+    }
+
+    #[test]
+    fn pre_with_special_characters_is_fenced() {
+        let body = r#"<html><body><p>Usage:</p><pre>if (a &lt; b &amp;&amp; c &gt; d) {
+    return a;
+}</pre></body></html>"#;
+        assert_eq!(
+            page_text(body, "https://site.test/").1,
+            "Usage:\n\n```\nif (a < b && c > d) {\n    return a;\n}\n```"
+        );
+    }
+
+    #[test]
+    fn nested_lists_keep_items() {
+        let body =
+            r#"<html><body><ul><li>One</li><li>Two<ul><li>Inner</li></ul></li></ul></body></html>"#;
+        assert_eq!(
+            page_text(body, "https://site.test/").1,
+            "- One\n- Two\n\n- Inner"
+        );
+    }
+
+    #[test]
+    fn links_resolve_relative_and_skip_same_page() {
+        let body = r##"<html><body><p><a href="#section">Jump</a> · <a href="docs/page.html">Docs</a> · <a href="mailto:x@site.test">Mail</a></p></body></html>"##;
+        assert_eq!(
+            page_text(body, "https://site.test/start#top").1,
+            "Jump · [Docs](https://site.test/docs/page.html) · Mail"
+        );
+    }
+
+    #[test]
+    fn empty_document_is_empty() {
+        assert_eq!(
+            page_text("", "https://site.test/"),
+            ("".to_string(), "".to_string())
+        );
+        assert_eq!(links(""), 0);
+        assert_eq!(links("<a href=\"\">x</a>"), 0);
+    }
 }
