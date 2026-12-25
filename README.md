@@ -264,6 +264,9 @@ Errors are returned as normal MCP tool results with `isError: true` — for exam
 - Bot-check scripts run in QuickJS with **no host filesystem, network or process bindings**, a memory
   limit (default 192 MB) and a real-time interrupt limit (default 10 s). The navigation they report
   is replayed by Rust only to the same host, once.
+- The Wayback Machine fallback only runs after the direct fetch failed, uses the same public-IP and
+  redirect checks, and marks archived copies with a visible `> Archived copy from the Wayback
+  Machine: <snapshot URL>` note (`--no-archive` or `--no-fallbacks` disables it).
 - Fetched and searched text is escaped so it cannot close the `<untrusted-web-content>` delimiter.
 - The HTTP transport rejects non-localhost `Origin` headers and only answers `POST /mcp`.
 
@@ -369,7 +372,8 @@ sharpsight/
 │   ├── pages.rs           40k-char chunking + LRU page cache
 │   ├── untrusted.rs       <untrusted-web-content> escaping
 │   ├── fetch/
-│   │   ├── mod.rs         fetch orchestration, fallback agents, bot-check rounds
+│   │   ├── mod.rs         fetch orchestration, fallbacks, bot-check rounds
+│   │   ├── archive.rs     Wayback Machine fallback for blocked or failing pages
 │   │   ├── net.rs         SSRF guard, DNS pinning, redirects, cookies, charset
 │   │   ├── markdown.rs    html5ever DOM → Markdown
 │   │   └── challenge.rs   QuickJS sandbox driving the embedded harness
@@ -395,3 +399,4 @@ sharpsight/
 
 [MIT](LICENSE) © Sharpsight contributors. If you build something on top of it, a link back is
 appreciated but not required.
+

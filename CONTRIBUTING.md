@@ -75,7 +75,7 @@ keep it in a benchmark binary or a script, not in `cargo test`.
 | MCP protocol & transports | `src/mcp.rs`, `src/main.rs` | Hand-written JSON-RPC layer; behaviour is specified by the tests in `src/mcp.rs`. |
 | Tools | `call_tool` in `src/mcp.rs` | `search` and `fetch` only; output is always text in `content[0].text`. |
 | Search | `src/search.rs` | Each engine is an `async fn` returning `Vec<RawResult>`; `search_text` formats SearXNG JSON; `clean` caps snippets at 500 chars. |
-| Fetch pipeline | `src/fetch/mod.rs` | Mirrors the original `fetch.py`: Safari request, sparse-page/bot-check rounds, Slack/iMessage fallbacks. |
+| Fetch pipeline | `src/fetch/mod.rs`, `src/fetch/archive.rs` | Safari request, sparse-page/bot-check rounds, link-preview agent fallbacks (Slackbot, iMessage, WhatsApp, Telegram, Discord, Facebook) and the Wayback Machine archive fallback for blocked pages. |
 | Network & SSRF | `src/fetch/net.rs` | Public-IP check, DNS pinning with wreq `.resolve()`, manual redirect loop, cookie jar, charset decoding. Never bypass the IP check. |
 | HTML → Markdown | `src/fetch/markdown.rs` | Port of the original renderer on scraper/html5ever; keep table/pre/main-article behaviour. |
 | Bot-check sandbox | `src/fetch/challenge.rs`, `challenge-bundle/harness.js` | Rust drives QuickJS with virtual timers; the JS side patches DOM APIs. No host bindings are exposed to page scripts. |
